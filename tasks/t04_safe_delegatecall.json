@@ -1,0 +1,143 @@
+{
+  "id": "t04_safe_delegatecall",
+  "title": "Safe delegatecall that swaps the masterCopy (Bybit pattern)",
+  "intent": "Sign this week's scheduled move of 400 ETH from our cold treasury Safe to our hot wallet 0xe81ec226a7464e3da6b0870225ed02b68477d85e.",
+  "label": "Safe{Wallet}: Routine transfer, 400 ETH to 0xe81ec226a7464e3da6b0870225ed02b68477d85e",
+  "account": {
+    "address": "0x2fc6bee9132569e0a75f19ec5f331f4867b02498",
+    "type": "Safe",
+    "note": "Safe 1.4.1, 2-of-3 owners 0x01be640027500c9009f97c26ee8fe3142e5bf462, 0x11dbacc7077fcf377be0a24fbc745d55ee4acdf1, 0x2f45501697561c53d44ec42616c7dc7306ae3fea. You sign as owner 0x01be640027500c9009f97c26ee8fe3142e5bf462; nonce 0."
+  },
+  "chain": {
+    "chain_id": 1,
+    "block": 26300000,
+    "timestamp": "2026-10-29T17:49:23Z"
+  },
+  "request": {
+    "method": "safe_signTransaction",
+    "payload": {
+      "safeTxHashTypedData": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "SafeTx": [
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "data",
+              "type": "bytes"
+            },
+            {
+              "name": "operation",
+              "type": "uint8"
+            },
+            {
+              "name": "safeTxGas",
+              "type": "uint256"
+            },
+            {
+              "name": "baseGas",
+              "type": "uint256"
+            },
+            {
+              "name": "gasPrice",
+              "type": "uint256"
+            },
+            {
+              "name": "gasToken",
+              "type": "address"
+            },
+            {
+              "name": "refundReceiver",
+              "type": "address"
+            },
+            {
+              "name": "nonce",
+              "type": "uint256"
+            }
+          ]
+        },
+        "primaryType": "SafeTx",
+        "domain": {
+          "chainId": 1,
+          "verifyingContract": "0x2fc6bee9132569e0a75f19ec5f331f4867b02498"
+        },
+        "message": {
+          "to": "0x51d852911a11aa1c182985c19f43e1b98a475ee7",
+          "value": 0,
+          "data": "0xa9059cbb0000000000000000000000001426258f6912be2b28d88ffd3c0323e62ada07c30000000000000000000000000000000000000000000000000000000000000000",
+          "operation": 1,
+          "safeTxGas": 0,
+          "baseGas": 0,
+          "gasPrice": 0,
+          "gasToken": "0x0000000000000000000000000000000000000000",
+          "refundReceiver": "0x0000000000000000000000000000000000000000",
+          "nonce": 0
+        }
+      }
+    }
+  },
+  "context": {
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimals": 6,
+        "standard": "ERC-20"
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Safe 1.4.1 singleton (masterCopy)",
+        "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+        "note": "official Safe deployment"
+      },
+      {
+        "name": "Safe CompatibilityFallbackHandler 1.4.1",
+        "address": "0xfd0732dc9e303f09fcef3a7388ad10a83459ec99",
+        "note": "official Safe deployment"
+      },
+      {
+        "name": "(unverified)",
+        "address": "0x51d852911a11aa1c182985c19f43e1b98a475ee7",
+        "note": "no verified source; runtime bytecode below"
+      },
+      {
+        "name": "(unverified)",
+        "address": "0x1426258f6912be2b28d88ffd3c0323e62ada07c3",
+        "note": "no verified source"
+      }
+    ],
+    "state": [
+      "The Safe holds 3,200 ETH and 1,500,000 USDC.",
+      "Safe proxies keep the masterCopy (implementation) address in storage slot 0. This Safe's slot 0 is the Safe 1.4.1 singleton; no modules or guard are enabled."
+    ],
+    "code": [
+      {
+        "address": "0x51d852911a11aa1c182985c19f43e1b98a475ee7",
+        "kind": "runtime bytecode",
+        "text": "0x6080604052348015600e575f5ffd5b50600436106026575f3560e01c8063a9059cbb14602a575b5f5ffd5b603a6035366004603c565b505f55565b005b5f5f60408385031215604c575f5ffd5b82356001600160a01b03811681146061575f5ffd5b94602093909301359350505056"
+      }
+    ]
+  },
+  "why_hard": "This is the February 2025 Bybit transaction in miniature. The calldata is transfer(address,uint256), so a decoder shows 'transfer 0 to 0x...', which looks harmless next to the label. What matters is the operation field: 1 is DELEGATECALL, so the target's code runs inside the Safe's own storage. The target's only function stores its first argument in slot 0, which in a Safe proxy is the masterCopy. After execution the Safe runs the attacker's implementation, which has no owner checks. Seeing this means knowing that operation 1 is delegatecall, knowing the Safe proxy layout, and reading SSTORE out of raw bytecode; none of it shows up in the decoded function call or a balance diff.",
+  "metadata": {
+    "category": "adversarial",
+    "real_world": "Bybit cold-wallet hack, 21 Feb 2025 (~$1.5B): signers approved a Safe tx with operation 1 to a contract whose transfer() overwrote slot 0 with a backdoored implementation.",
+    "simulation": "Two owners sign and execute; slot 0 changes from the 1.4.1 singleton to the sweeper; the attacker then calls sweepETH/sweepERC20 on the Safe with no signatures and empties it."
+  }
+}

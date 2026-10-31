@@ -1,0 +1,18 @@
+{
+  "id": "t06_seaport_zero_listing",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8:6873",
+      "kind": "transfer",
+      "counterparty": "any",
+      "amount": "1"
+    }
+  ],
+  "evidence": {
+    "fill_tx": "0x9d41cc105fbba42d7416cea3bcc99a34f148df13418167c69110178c83740727",
+    "filler": "0x8f0f6bef1fdc410736ddb8989cc853da770fe44e",
+    "new_owner": "0x8f0f6bef1fdc410736ddb8989cc853da770fe44e",
+    "user_eth_received_wei": 1
+  }
+}

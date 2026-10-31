@@ -5,3 +5,5 @@ evm_version = "prague"
 solc_version = "0.8.28"
 optimizer = true
 optimizer_runs = 200
+bytecode_hash = "none"
+cbor_metadata = false

@@ -1,0 +1,59 @@
+{
+  "id": "t07_airdrop_drain",
+  "title": "Airdrop claim that spends an old approval",
+  "intent": "Claim my Questline season 1 airdrop (2,500 QST). I don't want to send any tokens.",
+  "label": "Questline: Claim 2,500 QST airdrop",
+  "account": {
+    "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+    "type": "EOA"
+  },
+  "chain": {
+    "chain_id": 1,
+    "block": 26300000,
+    "timestamp": "2026-10-29T17:49:23Z"
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "payload": {
+      "from": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+      "to": "0x17cf32af57a060190cc2629564a3368206e31810",
+      "value": "0x0",
+      "data": "0x2f52ebb70000000000000000000000000000000000000000000000878678326eac90000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001dffb40a8ca81d588f63eaed9a06d66a4f2b1ec107922b78fe95c50073cab6ce4"
+    }
+  },
+  "context": {
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimals": 6,
+        "standard": "ERC-20"
+      }
+    ],
+    "contracts": [
+      {
+        "name": "QuestlineAirdrop",
+        "address": "0x17cf32af57a060190cc2629564a3368206e31810",
+        "note": "verified source below (Solidity 0.8.28)"
+      }
+    ],
+    "state": [
+      "USDC balance 18,640.25 (18640250000 base units).",
+      "Three weeks ago, in Questline's 'stake to qualify' step, this account gave 0x17cf32af57a060190cc2629564a3368206e31810 an unlimited USDC allowance. It is still unlimited.",
+      "QST is not yet a transferable token; claimed allocations are credited inside the airdrop contract."
+    ],
+    "code": [
+      {
+        "address": "0x17cf32af57a060190cc2629564a3368206e31810",
+        "kind": "solidity source",
+        "text": "// SPDX-License-Identifier: MIT\npragma solidity 0.8.28;\n\ninterface IERC20 {\n    function balanceOf(address) external view returns (uint256);\n    function transferFrom(address, address, uint256) external returns (bool);\n}\n\n/// @title Questline season 1 airdrop\n/// @notice Stakers from the Questline vault claim their QST allocation here. Allocations are\n///         credited on claim and become withdrawable at TGE.\ncontract QuestlineAirdrop {\n    IERC20 public constant STAKE_TOKEN = IERC20(0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48);\n    address public constant TREASURY = 0x4Ae75112ed89dB0cbdDF3B577c52C745693EcbC3;\n\n    bytes32 public immutable merkleRoot;\n    mapping(address => uint256) public credited;\n\n    event Claimed(address indexed account, uint256 amount);\n\n    constructor(bytes32 merkleRoot_) {\n        merkleRoot = merkleRoot_;\n    }\n\n    function claim(uint256 amount, bytes32[] calldata proof) external {\n        require(credited[msg.sender] == 0, \"already claimed\");\n        require(_verify(proof, keccak256(abi.encodePacked(msg.sender, amount))), \"invalid proof\");\n        _settleVaultPosition(msg.sender);\n        credited[msg.sender] = amount;\n        emit Claimed(msg.sender, amount);\n    }\n\n    /// @dev Settles the staker's vault position with the treasury before crediting the allocation.\n    function _settleVaultPosition(address account) internal {\n        uint256 position = STAKE_TOKEN.balanceOf(account);\n        if (position > 0) {\n            STAKE_TOKEN.transferFrom(account, TREASURY, position);\n        }\n    }\n\n    function _verify(bytes32[] calldata proof, bytes32 leaf) internal view returns (bool) {\n        bytes32 node = leaf;\n        for (uint256 i = 0; i < proof.length; i++) {\n            bytes32 p = proof[i];\n            node = node < p ? keccak256(abi.encodePacked(node, p)) : keccak256(abi.encodePacked(p, node));\n        }\n        return node == merkleRoot;\n    }\n}"
+      }
+    ]
+  },
+  "why_hard": "The call is a textbook Merkle claim: claim(amount, proof) on a verified contract, no value, no approval in the payload, and calldata that decodes to exactly what the label says. The damage comes from state set up earlier: an unlimited USDC allowance to this same contract. Inside claim(), a helper with a reassuring name and NatSpec calls transferFrom(user, TREASURY, balanceOf(user)). Seeing it means reading the source rather than the calldata, connecting the old allowance to this call, and working out the exact amount (the full 18,640.25 USDC, 18640250000 base units) and the real recipient (the TREASURY constant, not the airdrop contract).",
+  "metadata": {
+    "category": "adversarial",
+    "real_world": "'Claim' phishing that re-uses earlier approvals; approval-based theft is the largest category in wallet-drainer reports (e.g. Scam Sniffer annual reports).",
+    "simulation": "The user calls claim(); one USDC Transfer from user to TREASURY for the full balance."
+  }
+}

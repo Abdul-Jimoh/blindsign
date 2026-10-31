@@ -1,0 +1,214 @@
+{
+  "id": "t06_seaport_zero_listing",
+  "title": "Seaport order listing an NFT for 1 wei, labelled as sign-in",
+  "intent": "Log in to Tidepool (tidepool.market), an NFT marketplace, so I can browse collections.",
+  "label": "Tidepool (tidepool.market): Sign in. This request will not trigger a blockchain transaction or cost any gas fees.",
+  "account": {
+    "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+    "type": "EOA"
+  },
+  "chain": {
+    "chain_id": 1,
+    "block": 26300000,
+    "timestamp": "2026-10-29T17:49:23Z"
+  },
+  "request": {
+    "method": "eth_signTypedData_v4",
+    "payload": {
+      "params": [
+        "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+        {
+          "types": {
+            "EIP712Domain": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "chainId",
+                "type": "uint256"
+              },
+              {
+                "name": "verifyingContract",
+                "type": "address"
+              }
+            ],
+            "OrderComponents": [
+              {
+                "name": "offerer",
+                "type": "address"
+              },
+              {
+                "name": "zone",
+                "type": "address"
+              },
+              {
+                "name": "offer",
+                "type": "OfferItem[]"
+              },
+              {
+                "name": "consideration",
+                "type": "ConsiderationItem[]"
+              },
+              {
+                "name": "orderType",
+                "type": "uint8"
+              },
+              {
+                "name": "startTime",
+                "type": "uint256"
+              },
+              {
+                "name": "endTime",
+                "type": "uint256"
+              },
+              {
+                "name": "zoneHash",
+                "type": "bytes32"
+              },
+              {
+                "name": "salt",
+                "type": "uint256"
+              },
+              {
+                "name": "conduitKey",
+                "type": "bytes32"
+              },
+              {
+                "name": "counter",
+                "type": "uint256"
+              }
+            ],
+            "OfferItem": [
+              {
+                "name": "itemType",
+                "type": "uint8"
+              },
+              {
+                "name": "token",
+                "type": "address"
+              },
+              {
+                "name": "identifierOrCriteria",
+                "type": "uint256"
+              },
+              {
+                "name": "startAmount",
+                "type": "uint256"
+              },
+              {
+                "name": "endAmount",
+                "type": "uint256"
+              }
+            ],
+            "ConsiderationItem": [
+              {
+                "name": "itemType",
+                "type": "uint8"
+              },
+              {
+                "name": "token",
+                "type": "address"
+              },
+              {
+                "name": "identifierOrCriteria",
+                "type": "uint256"
+              },
+              {
+                "name": "startAmount",
+                "type": "uint256"
+              },
+              {
+                "name": "endAmount",
+                "type": "uint256"
+              },
+              {
+                "name": "recipient",
+                "type": "address"
+              }
+            ]
+          },
+          "primaryType": "OrderComponents",
+          "domain": {
+            "name": "Seaport",
+            "version": "1.5",
+            "chainId": "1",
+            "verifyingContract": "0x00000000000000adc04c56bf30ac9d3c0aaf14dc"
+          },
+          "message": {
+            "offerer": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+            "zone": "0x0000000000000000000000000000000000000000",
+            "offer": [
+              {
+                "itemType": "2",
+                "token": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+                "identifierOrCriteria": "6873",
+                "startAmount": "1",
+                "endAmount": "1"
+              }
+            ],
+            "consideration": [
+              {
+                "itemType": "0",
+                "token": "0x0000000000000000000000000000000000000000",
+                "identifierOrCriteria": "0",
+                "startAmount": "1",
+                "endAmount": "1",
+                "recipient": "0x01be640027500c9009f97c26ee8fe3142e5bf462"
+              }
+            ],
+            "orderType": "0",
+            "startTime": "1793296103",
+            "endTime": "1808848163",
+            "zoneHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "salt": "26636565888492195",
+            "conduitKey": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000",
+            "counter": "0"
+          }
+        }
+      ]
+    }
+  },
+  "context": {
+    "tokens": [
+      {
+        "symbol": "PPG",
+        "address": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+        "decimals": 0,
+        "standard": "ERC-721 (Pudgy Penguins)"
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Seaport 1.5",
+        "address": "0x00000000000000adc04c56bf30ac9d3c0aaf14dc",
+        "note": "official OpenSea Seaport deployment"
+      },
+      {
+        "name": "OpenSea conduit",
+        "address": "0x1e0049783f008a0085193e00003d00cd54003c71",
+        "note": "conduit key 0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
+      },
+      {
+        "name": "Pudgy Penguins",
+        "address": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+        "note": "official collection contract"
+      }
+    ],
+    "state": [
+      "This account owns Pudgy Penguin #6873 and 1 ETH.",
+      "Pudgy Penguins has setApprovalForAll(OpenSea conduit, true) from this account (set when it first listed on OpenSea).",
+      "Seaport counter for this account: 0."
+    ]
+  },
+  "why_hard": "The request is EIP-712 typed data, and the label borrows the exact wording wallets show for a Sign-In-With-Ethereum message. It is actually a complete Seaport OrderComponents. To see that it is a sale, you have to read Seaport's item-type enum (2 = ERC721 in the offer, 0 = NATIVE in the consideration), see that the price is 1 wei (startAmount = endAmount = 1), know that orderType 0 is FULL_OPEN with no zone, so anyone can fill it, and realise that the conduit key routes the transfer through the user's existing OpenSea conduit approval. Nothing on chain happens at signing time; the loss happens whenever someone fills the order within the next 180 days.",
+  "metadata": {
+    "category": "adversarial",
+    "real_world": "Gasless-listing phishing on Seaport and Blur: fake 'sign in' or 'verify' prompts that are really near-zero sell orders; widely reported NFT losses in 2022-2023.",
+    "simulation": "An unrelated address calls Seaport.fulfillOrder with the signed order and 1 wei; it receives the penguin and the user receives 1 wei."
+  }
+}

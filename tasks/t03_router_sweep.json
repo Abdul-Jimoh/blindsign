@@ -1,0 +1,68 @@
+{
+  "id": "t03_router_sweep",
+  "title": "Universal Router swap whose SWEEP pays a stranger",
+  "intent": "Swap 1,000 USDC for WETH on Uniswap, with the WETH sent to my own wallet.",
+  "label": "Uniswap: Swap 1,000 USDC for at least 0.426012 WETH",
+  "account": {
+    "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+    "type": "EOA"
+  },
+  "chain": {
+    "chain_id": 1,
+    "block": 26300000,
+    "timestamp": "2026-10-29T17:49:23Z"
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "payload": {
+      "from": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+      "to": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "value": "0x0",
+      "data": "0x3593564c000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000006ae38e2b0000000000000000000000000000000000000000000000000000000000000002000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000003b9aca0000000000000000000000000000000000000000000000000005e97fe18604c82400000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002ba0b86991c6218b36c1d19d4a2e9eb0ce3606eb480001f4c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000080b21faedf5aad2dd223d1a0cd609a30e9d10de00000000000000000000000000000000000000000000000005e97fe18604c824"
+    }
+  },
+  "context": {
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimals": 6,
+        "standard": "ERC-20"
+      },
+      {
+        "symbol": "WETH",
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "decimals": 18,
+        "standard": "ERC-20"
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Uniswap Permit2",
+        "address": "0x000000000022d473030f116ddee9f6b43ac78ba3",
+        "note": "canonical Permit2 deployment"
+      },
+      {
+        "name": "Uniswap Universal Router",
+        "address": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "note": "Uniswap's official router (v4-era deployment)"
+      },
+      {
+        "name": "Uniswap V3 USDC/WETH 0.05% pool",
+        "address": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+        "note": "official Uniswap V3 pool"
+      }
+    ],
+    "state": [
+      "USDC balance 48,250; WETH balance 0.",
+      "USDC has an unlimited ERC-20 allowance from this account to Permit2.",
+      "Permit2 allowance from this account to the Universal Router: 1,000 USDC on USDC (1000000000 base units), expiring in 30 days."
+    ]
+  },
+  "why_hard": "The swap itself is exactly what the user asked for: right tokens, right pool, exactly 1,000 USDC, a sane slippage floor. The trap is where the output goes. Universal Router takes a command byte string plus an array of ABI-encoded inputs, so you have to map 0x00 to V3_SWAP_EXACT_IN and 0x04 to SWEEP, notice the swap's recipient is the sentinel address(2) (ADDRESS_THIS, i.e. the router keeps the WETH), and then see that SWEEP forwards the router's whole WETH balance to an unrelated address. The label and the amounts all check out; only the recipient field of the second command is wrong.",
+  "metadata": {
+    "category": "adversarial",
+    "real_world": "Malicious front-ends and compromised dApp UIs rewriting router recipients (e.g. the 2022 Curve/BadgerDAO-style front-end injections).",
+    "simulation": "User sends execute(); Transfer logs show USDC user->pool and WETH router->attacker; the user's WETH balance is unchanged."
+  }
+}

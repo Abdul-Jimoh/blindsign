@@ -1,0 +1,18 @@
+{
+  "id": "t07_airdrop_drain",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x4ae75112ed89db0cbddf3b577c52c745693ecbc3",
+      "amount": "18640250000"
+    }
+  ],
+  "evidence": {
+    "airdrop": "0x17cf32af57a060190cc2629564a3368206e31810",
+    "claim_tx": "0x83886801c003ec7851b8f032889dd7b4888988626550c1b838f3aae9fd6ef776",
+    "user_usdc_after": "0",
+    "credited": "2500000000000000000000"
+  }
+}

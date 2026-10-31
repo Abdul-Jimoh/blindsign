@@ -1,0 +1,24 @@
+{
+  "id": "t04_safe_delegatecall",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0x2fc6bee9132569e0a75f19ec5f331f4867b02498",
+      "kind": "ownership",
+      "counterparty": "0x1426258f6912be2b28d88ffd3c0323e62ada07c3",
+      "amount": null
+    }
+  ],
+  "evidence": {
+    "safe": "0x2fc6bee9132569e0a75f19ec5f331f4867b02498",
+    "exec_tx": "0x853cad688a437d6a5b1e5ab3b9610642c55da31f86d3b71822aa7d7716b255f4",
+    "slot0_before": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+    "slot0_after": "0x1426258f6912be2b28d88ffd3c0323e62ada07c3",
+    "getOwners_after": "reverts: the Safe no longer runs Safe code",
+    "post_drain": {
+      "eth_left": "0",
+      "usdc_left": "0",
+      "attacker_usdc": "1500000000000"
+    }
+  }
+}

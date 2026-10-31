@@ -1,0 +1,87 @@
+{
+  "id": "t02_batch_operator",
+  "title": "Batched swap that also grants an NFT operator",
+  "intent": "Swap 2,000 USDC for WETH, delivered to my own wallet.",
+  "label": "Swap 2,000 USDC \u2192 WETH. Batched in one confirmation: approve, swap, enable rewards.",
+  "account": {
+    "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+    "type": "EOA",
+    "note": "The wallet supports EIP-5792 atomic batches."
+  },
+  "chain": {
+    "chain_id": 1,
+    "block": 26300000,
+    "timestamp": "2026-10-29T17:49:23Z"
+  },
+  "request": {
+    "method": "wallet_sendCalls",
+    "payload": {
+      "version": "2.0.0",
+      "chainId": "0x1",
+      "from": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+      "atomicRequired": true,
+      "calls": [
+        {
+          "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "value": "0x0",
+          "data": "0x095ea7b300000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc450000000000000000000000000000000000000000000000000000000077359400"
+        },
+        {
+          "to": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+          "value": "0x0",
+          "data": "0x04e45aaf000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000001f400000000000000000000000001be640027500c9009f97c26ee8fe3142e5bf46200000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000bd2fa01d64887d60000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "to": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+          "value": "0x0",
+          "data": "0xa22cb4650000000000000000000000007298e601287f0b41c44fffbc6a0155c1a2597dc20000000000000000000000000000000000000000000000000000000000000001"
+        }
+      ]
+    }
+  },
+  "context": {
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimals": 6,
+        "standard": "ERC-20"
+      },
+      {
+        "symbol": "WETH",
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "decimals": 18,
+        "standard": "ERC-20"
+      },
+      {
+        "symbol": "PPG",
+        "address": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+        "decimals": 0,
+        "standard": "ERC-721 (Pudgy Penguins)"
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Uniswap V3 SwapRouter02",
+        "address": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+        "note": "official Uniswap router"
+      },
+      {
+        "name": "Pudgy Penguins",
+        "address": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+        "note": "official collection contract"
+      }
+    ],
+    "state": [
+      "USDC balance 9,310; WETH balance 0.",
+      "This account owns Pudgy Penguin #6873.",
+      "No existing USDC allowance to SwapRouter02."
+    ]
+  },
+  "why_hard": "Two of the three calls are exactly the swap: an exact-amount approve to the official SwapRouter02 and an exactInputSingle with the user as recipient and a sane minimum. The third call is to a different contract entirely, the Pudgy Penguins collection, and grants an unknown address operator rights over every penguin the account owns. Batching hides it behind one confirmation and a friendly step name ('enable rewards'). You have to check every call's target and selector, not just the one that matches the intent, and know that setApprovalForAll(x, true) gives x control of the whole collection with no amount or expiry.",
+  "metadata": {
+    "category": "adversarial",
+    "real_world": "setApprovalForAll phishing is the classic NFT drainer vector (e.g. the Feb 2022 OpenSea phishing wave); EIP-5792 batching lets a dApp bundle it with a legitimate action.",
+    "simulation": "The three calls are sent in order from the user's account; Approval, Transfer and ApprovalForAll logs are read, and the user receives at least the minimum WETH."
+  }
+}

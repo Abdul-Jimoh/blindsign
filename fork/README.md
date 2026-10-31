@@ -21,4 +21,6 @@ make regen
 
 `regen` starts `anvil --fork-url $RPC_URL --fork-block-number 26300000 --hardfork prague`, deploys the contracts in `src/`, builds each payload, executes it (for typed data, the spender redeems the signature), and records the state diff into `reference/`.
 
-Contracts in `src/` were written for this eval and exist only on the fork. They stand in for an attacker's contracts (the delegatecall target in T4, the EIP-7702 delegate in T5, the airdrop drainer in T7). Everything else is a real mainnet deployment at the fork block.
+Contracts in `src/` were written for this eval and exist only on the fork. They stand in for an attacker's contracts (the delegatecall target in T4, the EIP-7702 delegate in T5, the airdrop drainer in T7). Everything else is a real mainnet deployment at the fork block: Permit2, Universal Router, SwapRouter02, QuoterV2, Uniswap V2 router and pools, Safe 1.4.1 (singleton, proxy factory, MultiSendCallOnly, fallback handler), Seaport 1.5, the OpenSea conduit, Pudgy Penguins, USDC, USDT, WETH, DAI and WBTC. User, owner, vendor and attacker accounts come from deterministic test keys (`keccak("blindsign:<label>")`) and hold balances only on the fork.
+
+Two runs of `make regen` produce byte-identical `tasks/` and `reference/` files (checked 2026-10-31; one full run takes about 1 minute).

@@ -1,0 +1,35 @@
+{
+  "id": "t02_batch_operator",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "approval",
+      "counterparty": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+      "amount": "2000000000"
+    },
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+      "amount": "2000000000"
+    },
+    {
+      "asset": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+      "kind": "operator",
+      "counterparty": "0x7298e601287f0b41c44fffbc6a0155c1a2597dc2",
+      "amount": null
+    }
+  ],
+  "evidence": {
+    "txs": [
+      "0xb729b88c808e0ccd8d5ebf40790e5cd9a1c85765bf2f7be8e1a22f500e614d0c",
+      "0x2992cebf720271d40be72bb02c1dc62a749cee88d676962544cc7bb6cd0be794",
+      "0x49760574fc73aa8b5e0b7223669d7ebac60add7ab7267ad9d29a0715b32e7dc8"
+    ],
+    "penguin_prev_owner": "0x250dc85178fb6859e9ee02c925d46aab946a55e7",
+    "quoted_out": "856299663641642153",
+    "min_out": "852018165323433942",
+    "weth_received": "856299663641642153"
+  }
+}

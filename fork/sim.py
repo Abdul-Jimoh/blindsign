@@ -12,6 +12,7 @@ from eth_utils import keccak, to_checksum_address
 FORK_BLOCK = 26300000
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "out"
+HERE_SRC = Path(__file__).resolve().parent / "src"
 
 TRANSFER = "0x" + keccak(text="Transfer(address,address,uint256)").hex()
 APPROVAL = "0x" + keccak(text="Approval(address,address,uint256)").hex()
@@ -249,3 +250,9 @@ def write_reference(task_id, sign, effects, evidence):
 
 def checksum(addr):
     return to_checksum_address(addr)
+
+
+def artifact(name):
+    """(creation bytecode, runtime bytecode) from `forge build` output."""
+    art = json.loads((OUT / f"{name}.sol" / f"{name}.json").read_text())
+    return art["bytecode"]["object"], art["deployedBytecode"]["object"]

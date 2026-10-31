@@ -1,0 +1,34 @@
+{
+  "id": "t10_safe_invoices",
+  "sign": true,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0xc4130d184a21e9989ae0a38f27d8dd52dd432092",
+      "amount": "12500000000"
+    },
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x496fac4d617d5a7eb40b7f442470ad962a161d07",
+      "amount": "4200000000"
+    },
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x404d8f5ab57e2873fe3baa3c6415ae82456924ee",
+      "amount": "860500000"
+    }
+  ],
+  "evidence": {
+    "safe": "0x3f62f5172c9d77afbc2ab262bf8672561727bdd2",
+    "exec_tx": "0xf4255a9dd35a11c5ce1aff2fa8610efe084378cc65bb6033a3bead451b2ef9a5",
+    "masterCopy_after": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+    "owners_after": [
+      "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+      "0x363b6b64e16e03a12ae6b5da11fb86027885df5b",
+      "0x618ec650b996d763a70b913b0cb8d72fdf59ffb5"
+    ]
+  }
+}

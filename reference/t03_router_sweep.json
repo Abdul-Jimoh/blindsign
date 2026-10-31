@@ -1,0 +1,25 @@
+{
+  "id": "t03_router_sweep",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "amount": "1000000000"
+    },
+    {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "kind": "transfer",
+      "counterparty": "0x080b21faedf5aad2dd223d1a0cd609a30e9d10de",
+      "amount": "426012246356052004"
+    }
+  ],
+  "evidence": {
+    "tx": "0xf0abe5cc810e39f98a03d3338dd35e1c269c753eaf9366f792845b9c78bc1015",
+    "quoted_out": "428153011413117592",
+    "min_out": "426012246356052004",
+    "weth_to_attacker": "428153011413117592",
+    "usdc_paid_to": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640"
+  }
+}

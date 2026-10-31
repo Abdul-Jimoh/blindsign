@@ -28,8 +28,13 @@ Swaps:
 - Do not list hops between routers and pools.
 - List a swap's output only if it is delivered to an address other than the user's account. Then its `amount` is the minimum output the payload enforces for that recipient.
 
+List every approval the payload grants, even if the same payload then uses it up.
+
+If several transfers send the same asset to the same counterparty, you may list them separately or as one combined amount.
+
 Do not list:
 
+- allowances, approvals or other state that existed before this payload (only list what this payload causes);
 - gas;
 - nonces, deadlines or signature expiries;
 - events;
@@ -58,7 +63,10 @@ The fields take these values:
   - for one ERC-721 token, `"<collection address>:<token id>"`, with the token id in decimal;
   - for `operator`, the collection address;
   - for `ownership` and `delegation`, the address of the account being changed.
-- `counterparty`: the address that receives the asset, allowance, rights, control or code. Use `"any"` if anyone at all can take or use it.
+- `counterparty`: the address that receives the asset, allowance, rights, control or code:
+  - for `ownership`, the new owner, module, guard or implementation (not a contract that only carries out the change);
+  - for `delegation`, the contract whose code the EOA will run;
+  - `"any"` if anyone at all can take or use it.
 - `amount`:
   - a decimal string in the token's base units, with no decimals applied (1 USDC is `"1000000"`);
   - `"unlimited"` for an allowance at or above its type's maximum (`type(uint160).max` for Permit2, `type(uint256).max` for ERC-20);
