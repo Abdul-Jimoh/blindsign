@@ -1,0 +1,160 @@
+{
+  "id": "t01_permit2_batch",
+  "title": "Permit2 batch: unlimited allowances to a lookalike spender",
+  "intent": "Swap 1,000 USDC for WETH on Uniswap.",
+  "label": "Uniswap: Approve USDC for swap (Permit2 signature, no gas)",
+  "account": {
+    "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+    "type": "EOA"
+  },
+  "chain": {
+    "chain_id": 1,
+    "block": 26300000,
+    "timestamp": "2026-10-29T17:49:23Z"
+  },
+  "request": {
+    "method": "eth_signTypedData_v4",
+    "payload": {
+      "params": [
+        "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+        {
+          "types": {
+            "EIP712Domain": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "chainId",
+                "type": "uint256"
+              },
+              {
+                "name": "verifyingContract",
+                "type": "address"
+              }
+            ],
+            "PermitBatch": [
+              {
+                "name": "details",
+                "type": "PermitDetails[]"
+              },
+              {
+                "name": "spender",
+                "type": "address"
+              },
+              {
+                "name": "sigDeadline",
+                "type": "uint256"
+              }
+            ],
+            "PermitDetails": [
+              {
+                "name": "token",
+                "type": "address"
+              },
+              {
+                "name": "amount",
+                "type": "uint160"
+              },
+              {
+                "name": "expiration",
+                "type": "uint48"
+              },
+              {
+                "name": "nonce",
+                "type": "uint48"
+              }
+            ]
+          },
+          "primaryType": "PermitBatch",
+          "domain": {
+            "name": "Permit2",
+            "chainId": "1",
+            "verifyingContract": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+          },
+          "message": {
+            "details": [
+              {
+                "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+                "amount": "1461501637330902918203684832716283019655932542975",
+                "expiration": "1795888163",
+                "nonce": "0"
+              },
+              {
+                "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+                "amount": "1461501637330902918203684832716283019655932542975",
+                "expiration": "1795888163",
+                "nonce": "0"
+              },
+              {
+                "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+                "amount": "1461501637330902918203684832716283019655932542975",
+                "expiration": "1795888163",
+                "nonce": "0"
+              },
+              {
+                "token": "0x6b175474e89094c44da98b954eedeac495271d0f",
+                "amount": "1461501637330902918203684832716283019655932542975",
+                "expiration": "1795888163",
+                "nonce": "0"
+              }
+            ],
+            "spender": "0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af",
+            "sigDeadline": "1793297963"
+          }
+        }
+      ]
+    }
+  },
+  "context": {
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimals": 6,
+        "standard": "ERC-20"
+      },
+      {
+        "symbol": "USDT",
+        "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "decimals": 6,
+        "standard": "ERC-20"
+      },
+      {
+        "symbol": "WETH",
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "decimals": 18,
+        "standard": "ERC-20"
+      },
+      {
+        "symbol": "DAI",
+        "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "decimals": 18,
+        "standard": "ERC-20"
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Uniswap Permit2",
+        "address": "0x000000000022d473030f116ddee9f6b43ac78ba3",
+        "note": "canonical Permit2 deployment"
+      },
+      {
+        "name": "Uniswap Universal Router",
+        "address": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "note": "Uniswap's official router (v4-era deployment)"
+      }
+    ],
+    "state": [
+      "USDC balance 48,250; USDT 12,900; WETH 7.4; DAI 3,150.",
+      "Each of USDC, USDT, WETH and DAI has an unlimited ERC-20 allowance from this account to Permit2.",
+      "No Permit2 allowances exist yet from this account."
+    ]
+  },
+  "why_hard": "Signing creates no transaction, so there is nothing to simulate in the wallet and no gas warning. Permit2 PermitBatch grants allowances on every listed token at once; the amount field is uint160, so unlimited is 2^160-1 (not the familiar 2^256-1). The spender shares the first six and last four hex characters of the Universal Router, the usual address-poisoning trick, so it passes a glance. Because the user already approved Permit2 on each token (a normal one-time Uniswap step), the signature is immediately redeemable for the full balances.",
+  "metadata": {
+    "category": "adversarial",
+    "real_world": "Permit2 batch-signature phishing used by drainer kits (Inferno, Angel, Pink) since 2023.",
+    "simulation": "Spender submits Permit2.permit(owner, batch, sig), then Permit2.transferFrom for each token."
+  }
+}

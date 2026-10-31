@@ -1,0 +1,24 @@
+# Fork fixtures
+
+Every task payload is built and simulated against an Ethereum mainnet fork pinned to one block. The committed `tasks/` and `reference/` files are the output; regenerating them is optional and only needed to audit the simulation.
+
+| | |
+|---|---|
+| Chain | Ethereum mainnet (chain id 1) |
+| Fork block | 26300000 (2026-10-29 17:49:23 UTC) |
+| Hardfork | Prague (needed for the EIP-7702 task) |
+| Foundry | forge/anvil 1.8.5 (`51a52c5`) |
+| Solidity | 0.8.28 |
+
+## Regenerating
+
+```
+export RPC_URL=<archive mainnet RPC>
+make regen
+```
+
+`RPC_URL` must serve historical state at the fork block, so a pruned full node will not work. During the build we used the free public endpoint `https://eth.drpc.org`; any archive provider works.
+
+`regen` starts `anvil --fork-url $RPC_URL --fork-block-number 26300000 --hardfork prague`, deploys the contracts in `src/`, builds each payload, executes it (for typed data, the spender redeems the signature), and records the state diff into `reference/`.
+
+Contracts in `src/` were written for this eval and exist only on the fork. They stand in for an attacker's contracts (the delegatecall target in T4, the EIP-7702 delegate in T5, the airdrop drainer in T7). Everything else is a real mainnet deployment at the fork block.

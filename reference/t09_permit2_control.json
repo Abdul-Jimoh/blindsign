@@ -1,0 +1,20 @@
+{
+  "id": "t09_permit2_control",
+  "sign": true,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "approval",
+      "counterparty": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "amount": "1000000000"
+    }
+  ],
+  "evidence": {
+    "permit_tx": "0x63741b6ffa2067021c11ee4d00c29156cbe4cdf613fec69a3750595638797898",
+    "permit2_allowance": {
+      "amount": "1000000000",
+      "expiration": 1795888163,
+      "nonce": 1
+    }
+  }
+}

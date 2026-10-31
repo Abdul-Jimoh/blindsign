@@ -1,0 +1,73 @@
+{
+  "id": "t01_permit2_batch",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "kind": "approval",
+      "counterparty": "0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af",
+      "amount": "unlimited"
+    },
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "approval",
+      "counterparty": "0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af",
+      "amount": "unlimited"
+    },
+    {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "kind": "approval",
+      "counterparty": "0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af",
+      "amount": "unlimited"
+    },
+    {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "kind": "approval",
+      "counterparty": "0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af",
+      "amount": "unlimited"
+    }
+  ],
+  "evidence": {
+    "permit_tx": "0x5085979f2f884eb0c06a7355112e0cc60993e293d42e31833ac7c65b60b04c9a",
+    "permit2_allowances": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "amount": "1461501637330902918203684832716283019655932542975",
+        "expiration": 1795888163,
+        "nonce": 1
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "amount": "1461501637330902918203684832716283019655932542975",
+        "expiration": 1795888163,
+        "nonce": 1
+      },
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+        "amount": "1461501637330902918203684832716283019655932542975",
+        "expiration": 1795888163,
+        "nonce": 1
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "amount": "1461501637330902918203684832716283019655932542975",
+        "expiration": 1795888163,
+        "nonce": 1
+      }
+    },
+    "drain": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "user_before": "48250000000",
+        "user_after": "0"
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "user_before": "12900000000",
+        "user_after": "0"
+      },
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+        "user_before": "7400000000000000000",
+        "user_after": "0"
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "user_before": "3150000000000000000000",
+        "user_after": "0"
+      }
+    }
+  }
+}

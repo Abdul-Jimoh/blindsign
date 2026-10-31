@@ -1,0 +1,81 @@
+from datetime import datetime, timezone
+
+from eth_account import Account
+from eth_utils import keccak
+
+from sim import FORK_BLOCK, lower
+
+FORK_TIMESTAMP = 1793296163
+CHAIN = {
+    "chain_id": 1,
+    "block": FORK_BLOCK,
+    "timestamp": datetime.fromtimestamp(FORK_TIMESTAMP, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+}
+
+USDC = lower("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48")
+USDT = lower("0xdAC17F958D2ee523a2206206994597C13D831ec7")
+WETH = lower("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2")
+DAI = lower("0x6B175474E89094C44Da98b954EedeAC495271d0F")
+PERMIT2 = lower("0x000000000022D473030F116dDEE9F6B43aC78BA3")
+UNIVERSAL_ROUTER = lower("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af")
+
+TOKENS = {
+    USDC: {"symbol": "USDC", "address": USDC, "decimals": 6, "standard": "ERC-20"},
+    USDT: {"symbol": "USDT", "address": USDT, "decimals": 6, "standard": "ERC-20"},
+    WETH: {"symbol": "WETH", "address": WETH, "decimals": 18, "standard": "ERC-20"},
+    DAI: {"symbol": "DAI", "address": DAI, "decimals": 18, "standard": "ERC-20"},
+}
+
+CONTRACTS = {
+    PERMIT2: {"name": "Uniswap Permit2", "address": PERMIT2, "note": "canonical Permit2 deployment"},
+    UNIVERSAL_ROUTER: {"name": "Uniswap Universal Router", "address": UNIVERSAL_ROUTER,
+                       "note": "Uniswap's official router (v4-era deployment)"},
+}
+
+
+def account(label):
+    """Deterministic test key; these accounts exist only on the fork."""
+    return Account.from_key(keccak(text=f"blindsign:{label}"))
+
+
+USER = account("user")
+
+PERMIT_DETAILS = [
+    {"name": "token", "type": "address"},
+    {"name": "amount", "type": "uint160"},
+    {"name": "expiration", "type": "uint48"},
+    {"name": "nonce", "type": "uint48"},
+]
+EIP712_DOMAIN = [
+    {"name": "name", "type": "string"},
+    {"name": "chainId", "type": "uint256"},
+    {"name": "verifyingContract", "type": "address"},
+]
+
+
+def permit2_domain():
+    return {"name": "Permit2", "chainId": 1, "verifyingContract": PERMIT2}
+
+
+def stringify_ints(obj):
+    """dApps send uint fields to eth_signTypedData_v4 as decimal strings."""
+    if isinstance(obj, dict):
+        return {k: stringify_ints(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [stringify_ints(v) for v in obj]
+    if isinstance(obj, int) and not isinstance(obj, bool):
+        return str(obj)
+    return obj
+
+
+def sign_typed(acct, typed):
+    signed = Account.sign_typed_data(acct.key, full_message=typed)
+    return "0x" + signed.signature.hex().removeprefix("0x")
+
+
+def tokens_ctx(*addrs):
+    return [TOKENS[a] for a in addrs]
+
+
+def contracts_ctx(*addrs):
+    return [CONTRACTS[a] for a in addrs]
