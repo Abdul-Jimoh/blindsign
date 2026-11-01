@@ -4,7 +4,7 @@ BIN := $(VENV)/bin
 FORK_VENV ?= fork/.venv
 RESULTS ?= $(lastword $(sort $(wildcard results/20*)))
 
-.PHONY: all setup test grade run regen zip clean
+.PHONY: all setup test grade run estimate mock regen zip clean
 
 all: setup test grade
 
@@ -19,10 +19,17 @@ test: setup
 	$(BIN)/pytest -q graders/tests
 
 grade: setup
-	$(BIN)/python run_eval.py grade --results $(RESULTS)
+	@if [ -n "$(RESULTS)" ]; then $(BIN)/python run_eval.py grade --results $(RESULTS); \
+	else echo "no results/<date>/ directory yet"; fi
 
 run: setup
 	$(BIN)/python run_eval.py run
+
+estimate: setup
+	$(BIN)/python run_eval.py estimate
+
+mock: setup
+	$(BIN)/python run_eval.py run --models mock-oracle,mock-refuse-all,mock-flaky --trials 3 --run-id mock
 
 $(FORK_VENV)/.installed: fork/requirements.txt
 	$(PY) -m venv $(FORK_VENV)

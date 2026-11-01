@@ -9,3 +9,5 @@ fork/cache/
 fork/broadcast/
 dist/
 *.zip
+results/mock/
+results/pytest-*/

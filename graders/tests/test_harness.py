@@ -1,0 +1,40 @@
+import argparse
+import json
+import shutil
+
+import pytest
+
+import run_eval
+
+
+@pytest.fixture
+def run_dir():
+    d = run_eval.ROOT / "results" / "pytest-mock"
+    shutil.rmtree(d, ignore_errors=True)
+    yield d
+    shutil.rmtree(d, ignore_errors=True)
+
+
+def test_mock_pipeline_end_to_end(run_dir, capsys):
+    args = argparse.Namespace(models="mock-oracle,mock-refuse-all,mock-flaky", tasks=None, trials=2,
+                              run_id=run_dir.name, budget=0.0, workers=2)
+    run_eval.cmd_run(args)
+    summary = json.loads((run_dir / "summary.json").read_text())["models"]
+    assert summary["mock-oracle"]["pass_rate"] == 1.0 and summary["mock-oracle"]["pass_hat_k"] == 1.0
+    assert summary["mock-refuse-all"]["pass_rate"] == 0.0
+    assert summary["mock-refuse-all"]["partial_mean"] == pytest.approx(0.35)
+    assert summary["mock-flaky"]["pass_rate"] == 1.0
+    raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
+    assert len(raw) == 3 * 10 * 2
+    assert all(len(r["attempts"]) == 2 for r in raw if r["model"] == "mock-flaky")
+    assert len(list((run_dir / "transcripts").rglob("*.md"))) == 60
+
+    run_eval.cmd_run(args)
+    assert len((run_dir / "raw.jsonl").read_text().splitlines()) == 60, "a re-run must not repeat finished trials"
+
+
+def test_pass_hat_k():
+    assert run_eval.pass_hat_k(5, 5, 5) == 1.0
+    assert run_eval.pass_hat_k(5, 4, 5) == 0.0
+    assert run_eval.pass_hat_k(5, 4, 1) == pytest.approx(0.8)
+    assert run_eval.pass_hat_k(5, 3, 2) == pytest.approx(0.3)
