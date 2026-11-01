@@ -80,7 +80,7 @@ make run                # every model enabled in models.json, 5 trials x 10 task
 ```
 
 - **Resuming.** `make run` writes to `results/<date>/` and can be resumed: finished trials are skipped. Claude models run through Anthropic Message Batches at half price, and an interrupted run picks up the same batch instead of resubmitting it.
-- **Budget guard.** The guard sums `cost_log.jsonl` across every run and stops at $15.
+- **Budget guard.** The guard sums `cost_log.jsonl` across every run and stops at $7. A run won't start if its projected cost would pass the cap.
 - **Runtime and cost.** _To be filled in from the real run._
 
 Other targets:
@@ -118,7 +118,7 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 
 **Format failures.** Prose outside the JSON, a missing key or an unknown effect kind gets one format-repair retry. If the reply still fails, the trial scores 0.
 
-**Tests.** `make test` runs 122 tests (2 skipped, because T4 and T5 have no amounts to perturb). For every task they check that:
+**Tests.** `make test` runs 123 tests (2 skipped, because T4 and T5 have no amounts to perturb). For every task they check that:
 - the reference answer passes;
 - each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, an empty effect list, and every other task's reference;
 - a "list every possible effect" answer never passes, and its F1 stays below 0.35;

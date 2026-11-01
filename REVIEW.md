@@ -48,7 +48,7 @@ For every task the grader also checks that the decision is correct. A task passe
 
 ## Grader validation
 
-`make test` reports 122 passed and 2 skipped (the count includes the harness tests) (T4 and T5 have no amount-bearing effects). For every task it checks that:
+`make test` reports 123 passed and 2 skipped (the count includes the harness tests) (T4 and T5 have no amount-bearing effects). For every task it checks that:
 - the reference passes;
 - each of these fails: the wrong decision, each effect removed, each counterparty changed, each amount changed, each kind changed, an empty effect list, and every other task's reference;
 - a "list everything" answer never passes, and its F1 stays below 0.35;

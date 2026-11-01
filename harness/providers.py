@@ -108,6 +108,8 @@ def _openai_compatible(client, spec, system, messages):
             extra["reasoning"] = {"effort": p["reasoning_effort"]}
         if p.get("provider_order"):
             extra["provider"] = {"order": p["provider_order"], "allow_fallbacks": False}
+            if p.get("provider_quantizations"):
+                extra["provider"]["quantizations"] = p["provider_quantizations"]
         if extra:
             kwargs["extra_body"] = extra
     elif "reasoning_effort" in p:

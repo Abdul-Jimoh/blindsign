@@ -60,3 +60,13 @@ def test_batch_mode_resumes_without_resubmitting(run_dir):
 def test_batch_price_is_half():
     spec = {"price_per_mtok": {"input": 4.0, "output": 20.0}}
     assert run_eval.cost_usd(spec, 1000, 1000, batch=True) == pytest.approx(run_eval.cost_usd(spec, 1000, 1000) / 2)
+
+
+def test_run_refuses_to_start_past_the_cap(run_dir, monkeypatch):
+    pricey = {"name": "pricey", "provider": "anthropic", "model": "never-called", "params": {},
+              "price_per_mtok": {"input": 100.0, "output": 500.0}}
+    monkeypatch.setattr(run_eval, "load_models", lambda names=None: [pricey])
+    monkeypatch.setattr(run_eval, "call", lambda *a: pytest.fail("no call may be made"))
+    args = argparse.Namespace(models=None, tasks=None, trials=5, run_id=run_dir.name, budget=7.0, workers=1)
+    with pytest.raises(SystemExit, match="projected cost"):
+        run_eval.cmd_run(args)

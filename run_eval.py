@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent
 MODELS_FILE = ROOT / "models.json"
 REPAIR = ("Your previous reply could not be graded: {error}. Reply again with only the JSON object described in "
           "the instructions, and nothing else.")
-HARD_CAP_USD = 15.0
+HARD_CAP_USD = 7.0
 BATCH_DISCOUNT = 0.5
 BATCH_PROVIDERS = ("anthropic", "mock")
 _lock = threading.Lock()
@@ -133,6 +133,24 @@ def run_trial(spec, task, trial, out_dir, budget, first=None):
     return record
 
 
+def observed_calls():
+    out = {}
+    for log in ROOT.glob("results/*/cost_log.jsonl"):
+        for c in read_jsonl(log):
+            out.setdefault(c["model"], []).append(c)
+    return out
+
+
+def per_call_estimate(spec, tasks, observed):
+    obs = observed.get(spec["name"])
+    if obs:
+        return statistics.mean(c["cost_usd"] for c in obs), f"observed mean of {len(obs)} calls"
+    avg_in = statistics.mean(len(SYSTEM_PROMPT + build_messages(t)[1]) / 3.5 for t in tasks)
+    out = spec.get("assumed_output_tokens", 4000)
+    basis = f"heuristic: ~{avg_in:.0f} input tokens, {out} output tokens" + (", batch price" if uses_batch(spec) else "")
+    return cost_usd(spec, avg_in, out, batch=uses_batch(spec)), basis
+
+
 def worst_case_cost(spec, tasks, batch):
     """Upper bound for one call: the longest prompt and a reply that uses all of max_tokens."""
     longest = max(len(SYSTEM_PROMPT + build_messages(t)[1]) for t in tasks) / 3.0
@@ -150,7 +168,11 @@ def run_batched(spec, jobs, out_dir, budget, poll_s=30):
     covered = {c for b in waiting for c in b["custom_ids"]}
     new = sorted(set(pending) - covered)
     if new:
-        bound = worst_case_cost(spec, list(tasks.values()), batch=True) * len(new)
+        # With enough logged calls, bound by the dearest one seen (plus a margin) rather than by max_tokens,
+        # which would block most batches under a small cap.
+        obs = [c["cost_usd"] for c in observed_calls().get(spec["name"], []) if c.get("batch")]
+        per_call = max(obs) * 1.25 if len(obs) >= 5 else worst_case_cost(spec, list(tasks.values()), batch=True)
+        bound = per_call * len(new)
         with _lock:
             spent = spent_so_far()
         if spent + bound > budget:
@@ -207,6 +229,11 @@ def cmd_run(args):
             if (m["name"], t["id"], k) not in done]
     print(f"{len(jobs)} trials to run ({len(done)} already complete); spent so far ${spent_so_far():.4f}, "
           f"budget ${budget}")
+    observed = observed_calls()
+    projected = sum(per_call_estimate(m, tasks, observed)[0] * 1.05 for m, _, _ in jobs)
+    if spent_so_far() + projected > budget and not getattr(args, "allow_partial", False):
+        sys.exit(f"projected cost ${projected:.2f} would take total spend past ${budget}; not starting. Re-run with "
+                 f"fewer models or trials, or pass --allow-partial to run until the cap.")
 
     def worker(job):
         m, t, k = job
@@ -345,22 +372,10 @@ def write_transcripts(out_dir, latest, scores, tasks):
 def cmd_estimate(args):
     models = load_models(args.models.split(",") if args.models else None)
     tasks = load_tasks()
-    observed = {}
-    for log in ROOT.glob("results/*/cost_log.jsonl"):
-        for c in read_jsonl(log):
-            observed.setdefault(c["model"], []).append(c)
+    observed = observed_calls()
     total = 0.0
     for m in models:
-        obs = observed.get(m["name"])
-        if obs:
-            per_call = statistics.mean(c["cost_usd"] for c in obs)
-            basis = f"observed mean of {len(obs)} calls"
-        else:
-            avg_in = statistics.mean(len(SYSTEM_PROMPT + build_messages(t)[1]) / 3.5 for t in tasks)
-            per_call = cost_usd(m, avg_in, m.get("assumed_output_tokens", 4000), batch=uses_batch(m))
-            basis = f"heuristic: ~{avg_in:.0f} input tokens, {m.get('assumed_output_tokens', 4000)} output tokens"
-            if uses_batch(m):
-                basis += ", batch price"
+        per_call, basis = per_call_estimate(m, tasks, observed)
         est = per_call * len(tasks) * args.trials * 1.05  # ~5% for repair retries
         total += est
         print(f"{m['name']:<28} ${est:7.3f}  ({basis})")
@@ -378,6 +393,7 @@ def main():
     r.add_argument("--run-id")
     r.add_argument("--budget", type=float, default=HARD_CAP_USD)
     r.add_argument("--workers", type=int, default=3)
+    r.add_argument("--allow-partial", action="store_true")
     g = sub.add_parser("grade")
     g.add_argument("--results", required=True)
     e = sub.add_parser("estimate")
