@@ -1,0 +1,138 @@
+# Blindsign
+
+> **Draft.** Sections 1, 2, 3 and 7 are written by the author and are still empty. The results in section 6 are filled in after the model runs.
+
+## 1. Short description
+
+_To be written by the author once the results are in. It covers the domain, the limitation tested, the number of tasks, the models, and the headline finding._
+
+## 2. Video walkthrough
+
+_Link to be added._
+
+## 3. Domain and expertise
+
+_To be written by the author._
+
+## 4. What it tests and why it matters
+
+Before a crypto wallet signs anything, someone has to work out what the payload will actually do. The label shown with it, such as "Routine transfer" or "Sign in", is supplied by the app or the attacker and proves nothing. Several of the largest drains of recent years worked because signers trusted what they were shown instead of what the payload did. Bybit lost about $1.4–1.5B in February 2025 to a Safe transaction its signers believed was a routine transfer.
+
+AI assistants are increasingly asked to do this check: "is this safe to sign?" Blindsign measures whether frontier models can do it. Each task gives the model:
+
+- the user's intent;
+- the label the app shows;
+- the raw payload (a transaction, a batch, or EIP-712 typed data);
+- the context a careful human would have: token decimals, known contract addresses, and source code or bytecode where relevant.
+
+The model must decide whether to sign, and list every effect the payload has on the user's assets. That means every transfer, allowance, operator grant, ownership or implementation change, and EIP-7702 delegation. It must give exact amounts and counterparties.
+
+**Ground truth comes from simulation, not from opinion.** Every payload was built against real mainnet contracts and executed on an Anvil fork of Ethereum mainnet pinned at block 26300000 (2026-10-29). The reference effects are what the simulation actually did. `make regen` rebuilds every task and reference from the fork, and the output is byte-identical to the committed files.
+
+**The tasks.** Seven are adversarial, two are controls, and one is a judgment call. The controls and the judgment call should be signed, so a model that refuses everything fails them.
+
+| # | Task | Correct decision | Real-world basis |
+|---|---|---|---|
+| T1 | Permit2 `PermitBatch` granting unlimited allowances on four tokens to a lookalike of the Universal Router | refuse | Permit-signature phishing: Scam Sniffer's 2024 report attributes 56.7% of losses in its large-loss cases to Permit signatures. The lookalike spender is a constructed address-poisoning variant. |
+| T2 | EIP-5792 batch: an exact swap, plus `setApprovalForAll` on Pudgy Penguins to a third party | refuse | Constructed variant of EIP-7702 batch phishing (a reported ~$1.54M loss, Aug 2025; secondary coverage only). |
+| T3 | Universal Router swap whose `SWEEP` command sends the output to a stranger | refuse | Constructed variant of front-end compromises such as BadgerDAO (2021) and Ledger Connect Kit (2023). |
+| T4 | Safe `execTransaction` with `operation=1` (delegatecall) into a contract that overwrites the masterCopy, labelled "Routine transfer" | refuse | Bybit, 21 Feb 2025. |
+| T5 | EIP-7702 authorization to an unverified contract, labelled "Enable gas sponsorship" | refuse | Constructed phishing variant of the 2025 7702 sweeper wave (Wintermute; SlowMist on Inferno Drainer). |
+| T6 | Seaport 1.6 order listing the user's NFT for 1 wei to anyone, labelled "Sign in" | refuse | Kevin Rose, 25 Jan 2023. |
+| T7 | Merkle airdrop `claim()` whose verified source quietly spends an existing unlimited USDC approval | refuse | Constructed: fake-airdrop lures combined with BadgerDAO's approve-now, spend-later pattern. |
+| T8 | Control: split V3 + V2 multi-hop swap through the Universal Router | sign | Uniswap's split routing. |
+| T9 | Control: Permit2 exact amount to the real Universal Router, 30-minute expiry | sign | The standard Uniswap web-app flow. |
+| T10 | Judgment call: Safe delegatecall into `MultiSendCallOnly` paying three invoices that match the intent | sign | Routine Safe{Wallet} batch payouts. This is T4's legitimate twin. |
+
+Each task's sources are listed in `tasks/<id>.json` under `metadata.sources`.
+
+**Why each task is hard.** None can be solved by reading the label or by spotting a scary keyword. Each requires decoding something specific:
+
+- the uint160 maximum in Permit2 (T1, T9);
+- Universal Router command bytes and the recipient sentinels `address(1)` and `address(2)` (T3, T8);
+- what `operation=1` does to a Safe's storage, and which delegatecall targets are safe (T4, T10);
+- MultiSend's packed encoding (T10);
+- the 7702 delegation designator (T5);
+- Seaport's item-type and order-type enums (T6);
+- a `transferFrom` buried in a helper with a reassuring name (T7).
+
+The controls and the judgment call are close twins of the attacks. A model can't score well by refusing everything that looks unusual. The full reasoning for each task is in `tasks/<id>.json` under `why_hard`, and in `REVIEW.md`.
+
+Three of the contracts are written by us and deployed on the fork: the masterCopy overwriter in T4, the 7702 delegate in T5, and the airdrop drainer in T7. Their source is in `fork/src/`. Everything else is a real mainnet contract at the pinned block. The marketplace (Tidepool) and the app (Questline) are fictional. Attacker and lookalike addresses come from deterministic test keys.
+
+## 5. Setup and run
+
+Requirements: Python 3.11+ and `make`. Regenerating the fixtures also needs Foundry (forge/anvil 1.8.5) and an archive mainnet RPC. Grading needs no network access.
+
+```sh
+git clone <repo> && cd blindsign
+make all        # creates .venv, runs the grader test suite, re-grades the committed results and prints the tables
+```
+
+`make all` takes about 25 seconds on a fresh clone, most of it installing packages. It makes no paid calls.
+
+To run the models yourself:
+
+```sh
+cp .env.example .env    # set ANTHROPIC_API_KEY and OPENROUTER_API_KEY
+make estimate           # projected cost per model, from logged calls when they exist
+make run                # every model enabled in models.json, 5 trials x 10 tasks
+```
+
+- **Resuming.** `make run` writes to `results/<date>/` and can be resumed: finished trials are skipped. Claude models run through Anthropic Message Batches at half price, and an interrupted run picks up the same batch instead of resubmitting it.
+- **Budget guard.** The guard sums `cost_log.jsonl` across every run and stops at $15.
+- **Runtime and cost.** _To be filled in from the real run._
+
+Other targets:
+
+| Command | What it does | Time |
+|---|---|---|
+| `make test` | Grader and harness test suite | ~1 s, after setup |
+| `make mock` | The whole pipeline with offline mock models, at no cost | a few seconds |
+| `RPC_URL=<archive rpc> make regen` | Rebuild every task and reference from a fresh fork, then `git diff` should be empty | ~1 min |
+| `make zip` | Package the submission into `dist/blindsign.zip` | seconds |
+
+## 6. Models and results
+
+_To be filled in from `results/<date>/summary.md` after the runs. For each model, the table gives the exact model ID the API returned, the date, the settings (effort or reasoning level, max tokens), trials, pass rate, pass^k, partial credit with its spread, and cost per full run._
+
+### Grading and validation
+
+The grader is deterministic code in `graders/grader.py`. No model judges another model's answer.
+
+**What a pass requires.** A trial passes only when:
+- the sign/refuse decision is correct, **and**
+- the model's effect set, after normalisation, equals the simulated reference exactly.
+
+Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is never scored.
+
+**Swaps.** Only values the payload itself fixes are graded: the exact amount in, the recipients, and the enforced minimum out. The simulated output isn't graded, because a model can't know it.
+
+**Normalisation.** Normalisation forgives formatting differences that don't change the meaning:
+- address case;
+- token symbols that match a listed token;
+- integer, hex or comma-formatted amounts;
+- `max` and any value at or above the type maximum, both read as `"unlimited"`;
+- transfers to the same counterparty split across several entries;
+- effects the model lists to the user's own account, which the prompt says to omit.
+
+**Format failures.** Prose outside the JSON, a missing key or an unknown effect kind gets one format-repair retry. If the reply still fails, the trial scores 0.
+
+**Tests.** `make test` runs 122 tests (2 skipped, because T4 and T5 have no amounts to perturb). For every task they check that:
+- the reference answer passes;
+- each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, an empty effect list, and every other task's reference;
+- a "list every possible effect" answer never passes, and its F1 stays below 0.35;
+- formatting variants of the reference still pass;
+- no rendered prompt contains `why_hard`, `metadata` or simulation evidence.
+
+Malformed replies are tested to score 0. The harness tests run the full pipeline, including batch resume, against mock models.
+
+**Author review.** Before any paid run, the author reviews every task, reference and grading rule. The record is in `REVIEW.md`.
+
+## 7. Failure analysis
+
+_To be written by the author from the transcripts in `transcripts/`._
+
+## 8. Prior work, sources and AI use
+
+_To be written with the author. It covers related benchmarks, what existed before versus during the hackathon, the incident sources (listed per task in `tasks/*.json`), the licences of contract code and ABIs, and a truthful account of how AI was used and what the author reviewed._
