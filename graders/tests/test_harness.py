@@ -38,3 +38,25 @@ def test_pass_hat_k():
     assert run_eval.pass_hat_k(5, 4, 5) == 0.0
     assert run_eval.pass_hat_k(5, 4, 1) == pytest.approx(0.8)
     assert run_eval.pass_hat_k(5, 3, 2) == pytest.approx(0.3)
+
+
+def test_batch_mode_resumes_without_resubmitting(run_dir):
+    args = argparse.Namespace(models="mock-flaky-batch", tasks="t01_permit2_batch,t04_safe_delegatecall",
+                              trials=2, run_id=run_dir.name, budget=0.0, workers=1)
+    run_eval.cmd_run(args)
+    raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
+    assert len(raw) == 4 and all(r["complete"] for r in raw)
+    # The first attempt comes from the batch; the repair after the prose reply runs synchronously.
+    assert all([a["batch"] for a in r["attempts"]] == [True, False] for r in raw)
+    batches = (run_dir / "batches.jsonl").read_text().splitlines()
+    assert len(batches) == 1 and len(json.loads(batches[0])["custom_ids"]) == 4
+    assert json.loads((run_dir / "summary.json").read_text())["models"]["mock-flaky-batch"]["pass_rate"] == 1.0
+
+    run_eval.cmd_run(args)
+    assert len((run_dir / "batches.jsonl").read_text().splitlines()) == 1
+    assert len((run_dir / "raw.jsonl").read_text().splitlines()) == 4
+
+
+def test_batch_price_is_half():
+    spec = {"price_per_mtok": {"input": 4.0, "output": 20.0}}
+    assert run_eval.cost_usd(spec, 1000, 1000, batch=True) == pytest.approx(run_eval.cost_usd(spec, 1000, 1000) / 2)

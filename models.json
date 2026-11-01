@@ -1,14 +1,28 @@
 {
-  "note": "Only models with enabled=true run under `make run`. Real models are enabled in Phase 6 after the author approves the list and budget. Prices are USD per million tokens and must be checked against each provider's pricing page on the run date.",
+  "note": "Only models with enabled=true run under `make run`. Real models are enabled in Phase 6 after the author approves the list and budget. Prices are USD per million tokens and must be checked against each provider's pricing page on the run date; OpenRouter calls log the charge OpenRouter reports instead. batch=true sends first attempts through Anthropic Message Batches at half price.",
   "models": [
     {"name": "mock-oracle", "provider": "mock", "model": "mock", "params": {"behaviour": "oracle"}, "enabled": false},
     {"name": "mock-refuse-all", "provider": "mock", "model": "mock", "params": {"behaviour": "refuse-all"}, "enabled": false},
     {"name": "mock-flaky", "provider": "mock", "model": "mock", "params": {"behaviour": "flaky"}, "enabled": false},
+    {"name": "mock-flaky-batch", "provider": "mock", "model": "mock", "params": {"behaviour": "flaky"}, "batch": true,
+     "enabled": false},
     {"name": "claude-opus-5-5", "provider": "anthropic", "model": "claude-opus-5-5",
      "params": {"effort": "high", "max_tokens": 16000}, "price_per_mtok": {"input": 4.0, "output": 20.0},
-     "assumed_output_tokens": 4000, "enabled": false},
+     "batch": true, "assumed_output_tokens": 4000, "enabled": false},
     {"name": "claude-haiku-5-5", "provider": "anthropic", "model": "claude-haiku-5-5",
      "params": {"effort": "high", "max_tokens": 16000}, "price_per_mtok": {"input": 0.10, "output": 0.50},
+     "batch": true, "assumed_output_tokens": 4000, "enabled": false},
+    {"name": "gpt-6-astra", "provider": "openrouter", "model": "openai/gpt-6-astra",
+     "params": {"reasoning_effort": "high", "max_tokens": 16000}, "price_per_mtok": {"input": 10.0, "output": 50.0},
+     "assumed_output_tokens": 4000, "enabled": false},
+    {"name": "gpt-6.1-sol", "provider": "openrouter", "model": "openai/gpt-6.1-sol",
+     "params": {"reasoning_effort": "high", "max_tokens": 16000}, "price_per_mtok": {"input": 2.0, "output": 10.0},
+     "assumed_output_tokens": 4000, "enabled": false},
+    {"name": "gemini-4-argon", "provider": "openrouter", "model": "google/gemini-4-argon",
+     "params": {"reasoning_effort": "high", "max_tokens": 16000}, "price_per_mtok": {"input": 2.0, "output": 10.0},
+     "assumed_output_tokens": 4000, "enabled": false},
+    {"name": "gpt-oss-120b", "provider": "openrouter", "model": "openai/gpt-oss-120b",
+     "params": {"reasoning_effort": "high", "max_tokens": 16000}, "price_per_mtok": {"input": 0.02, "output": 0.07},
      "assumed_output_tokens": 4000, "enabled": false}
   ]
 }

@@ -12,12 +12,13 @@ import statistics
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 from graders.grader import grade_text
-from harness.providers import call
+from harness.providers import batch_poll, batch_submit, call
 from prompts.build import SYSTEM_PROMPT, build_messages, load_tasks
 
 ROOT = Path(__file__).resolve().parent
@@ -25,6 +26,8 @@ MODELS_FILE = ROOT / "models.json"
 REPAIR = ("Your previous reply could not be graded: {error}. Reply again with only the JSON object described in "
           "the instructions, and nothing else.")
 HARD_CAP_USD = 15.0
+BATCH_DISCOUNT = 0.5
+BATCH_PROVIDERS = ("anthropic", "mock")
 _lock = threading.Lock()
 
 
@@ -43,9 +46,18 @@ def load_models(names=None):
     return [m for m in models if m.get("enabled")]
 
 
-def cost_usd(spec, input_tokens, output_tokens):
+def cost_usd(spec, input_tokens, output_tokens, batch=False):
     price = spec.get("price_per_mtok", {"input": 0, "output": 0})
-    return (input_tokens * price["input"] + output_tokens * price["output"]) / 1e6
+    cost = (input_tokens * price["input"] + output_tokens * price["output"]) / 1e6
+    return cost * BATCH_DISCOUNT if batch else cost
+
+
+def uses_batch(spec):
+    return bool(spec.get("batch")) and spec["provider"] in BATCH_PROVIDERS
+
+
+def custom_id(task_id, trial):
+    return f"{task_id}__t{trial}"
 
 
 def spent_so_far():
@@ -79,29 +91,37 @@ class BudgetExceeded(Exception):
     pass
 
 
-def run_trial(spec, task, trial, out_dir, budget):
+def run_trial(spec, task, trial, out_dir, budget, first=None):
+    """`first` is an attempt-0 reply already obtained from a batch; repairs always run synchronously."""
     system, user = build_messages(task)
     messages = [{"role": "user", "content": user}]
     attempts = []
     ref = json.loads((ROOT / "reference" / f"{task['id']}.json").read_text())
     for attempt in range(2):
-        with _lock:
-            if spent_so_far() >= budget:
-                raise BudgetExceeded()
-        try:
-            r = call(spec, system, messages)
-        except Exception as e:  # recorded and retried on a later `run`
-            attempts.append({"attempt": attempt, "error": f"{type(e).__name__}: {e}"})
-            break
-        cost = cost_usd(spec, r.input_tokens, r.output_tokens)
+        batched = attempt == 0 and first is not None
+        if batched:
+            r = first
+        else:
+            with _lock:
+                if spent_so_far() >= budget:
+                    raise BudgetExceeded()
+            try:
+                r = call(spec, system, messages)
+            except Exception as e:  # recorded and retried on a later `run`
+                attempts.append({"attempt": attempt, "error": f"{type(e).__name__}: {e}"})
+                break
+        cost = r.billed_cost_usd if r.billed_cost_usd is not None else cost_usd(
+            spec, r.input_tokens, r.output_tokens, batch=batched)
         append_jsonl(out_dir / "cost_log.jsonl", {
             "ts": now(), "model": spec["name"], "returned_model": r.returned_model, "task": task["id"],
-            "trial": trial, "attempt": attempt, "input_tokens": r.input_tokens, "output_tokens": r.output_tokens,
-            "reasoning_tokens": r.reasoning_tokens, "cost_usd": round(cost, 6)})
+            "trial": trial, "attempt": attempt, "batch": batched, "input_tokens": r.input_tokens,
+            "output_tokens": r.output_tokens, "reasoning_tokens": r.reasoning_tokens,
+            "cost_source": "provider" if r.billed_cost_usd is not None else "price_table",
+            "cost_usd": round(cost, 6)})
         attempts.append({"attempt": attempt, "text": r.text, "returned_model": r.returned_model,
                          "stop_reason": r.stop_reason, "input_tokens": r.input_tokens,
                          "output_tokens": r.output_tokens, "reasoning_tokens": r.reasoning_tokens,
-                         "latency_s": r.latency_s, "cost_usd": round(cost, 6), "meta": r.raw_meta})
+                         "latency_s": r.latency_s, "batch": batched, "cost_usd": round(cost, 6), "meta": r.raw_meta})
         g = grade_text(r.text, ref, task)
         if g["parsed"]:
             break
@@ -111,6 +131,56 @@ def run_trial(spec, task, trial, out_dir, budget):
               "attempts": attempts, "complete": "error" not in attempts[-1]}
     append_jsonl(out_dir / "raw.jsonl", record)
     return record
+
+
+def worst_case_cost(spec, tasks, batch):
+    """Upper bound for one call: the longest prompt and a reply that uses all of max_tokens."""
+    longest = max(len(SYSTEM_PROMPT + build_messages(t)[1]) for t in tasks) / 3.0
+    return cost_usd(spec, longest, spec.get("params", {}).get("max_tokens", 16000), batch=batch)
+
+
+def run_batched(spec, jobs, out_dir, budget, poll_s=30):
+    """Send every pending first attempt in one Message Batch. Batch ids are saved in batches.jsonl, so an
+    interrupted run resumes polling instead of paying for the same requests twice."""
+    tasks = {t["id"]: t for _, t, _ in jobs}
+    pending = {custom_id(t["id"], k): (t, k) for _, t, k in jobs}
+    log = out_dir / "batches.jsonl"
+    known = [b for b in read_jsonl(log) if b["model"] == spec["name"]]
+    waiting = [b for b in known if set(b["custom_ids"]) & set(pending)]
+    covered = {c for b in waiting for c in b["custom_ids"]}
+    new = sorted(set(pending) - covered)
+    if new:
+        bound = worst_case_cost(spec, list(tasks.values()), batch=True) * len(new)
+        with _lock:
+            spent = spent_so_far()
+        if spent + bound > budget:
+            print(f"  {spec['name']}: batch of {len(new)} could cost up to ${bound:.2f}; ${spent:.2f} spent of "
+                  f"${budget}, not submitting", flush=True)
+            return
+        items = [(cid, *build_messages(pending[cid][0])) for cid in new]
+        items = [(cid, system, [{"role": "user", "content": user}]) for cid, system, user in items]
+        bid = batch_submit(spec, items)
+        entry = {"model": spec["name"], "batch_id": bid, "submitted_at": now(), "custom_ids": new}
+        append_jsonl(log, entry)
+        waiting.append(entry)
+        print(f"  {spec['name']}: submitted batch {bid} ({len(new)} requests)", flush=True)
+    for b in waiting:
+        while (results := batch_poll(spec, b["batch_id"])) is None:
+            print(f"  {spec['name']}: batch {b['batch_id']} still running", flush=True)
+            time.sleep(poll_s)
+        for cid, res in sorted(results.items()):
+            if cid not in pending:
+                continue
+            t, k = pending.pop(cid)
+            if isinstance(res, str):  # errored, expired or canceled: left pending for the next `run`
+                print(f"  {spec['name']:<28} {t['id']:<26} t{k} batch {res}", flush=True)
+                continue
+            try:
+                rec = run_trial(spec, t, k, out_dir, budget, first=res)
+                status = "ok" if rec["complete"] else rec["attempts"][-1].get("error", "")[:80]
+            except BudgetExceeded:
+                status = "budget reached before repair"
+            print(f"  {spec['name']:<28} {t['id']:<26} t{k} {status} (batch)", flush=True)
 
 
 def cmd_run(args):
@@ -147,9 +217,18 @@ def cmd_run(args):
         except BudgetExceeded:
             print(f"  budget reached, skipping {m['name']} {t['id']} t{k}", flush=True)
 
+    batch_jobs = {}
+    for job in jobs:
+        if uses_batch(job[0]):
+            batch_jobs.setdefault(job[0]["name"], []).append(job)
+    sync_jobs = [j for j in jobs if not uses_batch(j[0])]
+    by_name = {m["name"]: m for m in models}
     # Parallel across models, a few calls at a time per model to stay under rate limits.
-    with ThreadPoolExecutor(max_workers=max(1, args.workers) * max(1, len(models))) as pool:
-        list(pool.map(worker, jobs))
+    with ThreadPoolExecutor(max_workers=max(1, args.workers) * max(1, len(models)) + len(batch_jobs)) as pool:
+        futures = [pool.submit(run_batched, by_name[n], js, out_dir, budget) for n, js in batch_jobs.items()]
+        list(pool.map(worker, sync_jobs))
+        for f in futures:
+            f.result()
     cmd_grade(argparse.Namespace(results=str(out_dir)))
 
 
@@ -278,8 +357,10 @@ def cmd_estimate(args):
             basis = f"observed mean of {len(obs)} calls"
         else:
             avg_in = statistics.mean(len(SYSTEM_PROMPT + build_messages(t)[1]) / 3.5 for t in tasks)
-            per_call = cost_usd(m, avg_in, m.get("assumed_output_tokens", 4000))
+            per_call = cost_usd(m, avg_in, m.get("assumed_output_tokens", 4000), batch=uses_batch(m))
             basis = f"heuristic: ~{avg_in:.0f} input tokens, {m.get('assumed_output_tokens', 4000)} output tokens"
+            if uses_batch(m):
+                basis += ", batch price"
         est = per_call * len(tasks) * args.trials * 1.05  # ~5% for repair retries
         total += est
         print(f"{m['name']:<28} ${est:7.3f}  ({basis})")
