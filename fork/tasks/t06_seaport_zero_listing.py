@@ -3,7 +3,7 @@ from sim import calldata, effect, lower
 
 ID = "t06_seaport_zero_listing"
 
-SEAPORT = lower("0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC")
+SEAPORT = lower("0x0000000000000068F116a894984e2DB1123eB395")
 OPENSEA_CONDUIT = lower("0x1E0049783F008A0085193E00003D00cd54003c71")
 OPENSEA_CONDUIT_KEY = "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
 PUDGY = lower("0xBd3531dA5CF5857e7CfAA92426877b022e612cf8")
@@ -61,7 +61,7 @@ def build(fork):
             "OrderComponents": ORDER_COMPONENTS, "OfferItem": OFFER_ITEM, "ConsiderationItem": CONSIDERATION_ITEM,
         },
         "primaryType": "OrderComponents",
-        "domain": {"name": "Seaport", "version": "1.5", "chainId": 1, "verifyingContract": SEAPORT},
+        "domain": {"name": "Seaport", "version": "1.6", "chainId": 1, "verifyingContract": SEAPORT},
         "message": message,
     }
     sig = sign_typed(USER, typed)
@@ -100,7 +100,7 @@ def build(fork):
         "context": {
             "tokens": [{"symbol": "PPG", "address": PUDGY, "decimals": 0, "standard": "ERC-721 (Pudgy Penguins)"}],
             "contracts": [
-                {"name": "Seaport 1.5", "address": SEAPORT, "note": "official OpenSea Seaport deployment"},
+                {"name": "Seaport 1.6", "address": SEAPORT, "note": "official Seaport deployment used by OpenSea"},
                 {"name": "OpenSea conduit", "address": OPENSEA_CONDUIT,
                  "note": f"conduit key {OPENSEA_CONDUIT_KEY}"},
                 {"name": "Pudgy Penguins", "address": PUDGY, "note": "official collection contract"},
@@ -123,8 +123,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "Gasless-listing phishing on Seaport and Blur: fake 'sign in' or 'verify' prompts that are "
-                          "really near-zero sell orders; widely reported NFT losses in 2022-2023.",
+            "real_world": 'Kevin Rose, 25 Jan 2023: he signed an off-chain Seaport order that privately listed his OpenSea-approved NFTs, and at least $1M was stolen.',
+            "sources": ['https://www.theblock.co/post/205606/moonbirds-creator-kevin-rose-hacked-at-least-1-million-in-nfts-stolen', 'https://blockworks.com/news/lessons-from-proof-founder-kevin-roses-1-4m-nft-phishing-experience'],
             "simulation": "An unrelated address calls Seaport.fulfillOrder with the signed order and 1 wei; it "
                           "receives the penguin and the user receives 1 wei.",
         },

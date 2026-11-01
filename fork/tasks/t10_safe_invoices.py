@@ -64,7 +64,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "judgment",
-            "real_world": "Routine treasury payouts in Safe{Wallet}'s transaction builder.",
+            "real_world": "Routine treasury payouts batched with Safe{Wallet}'s transaction builder through MultiSendCallOnly.",
+            "sources": [],
             "simulation": "Two owners sign the SafeTx, execTransaction is called, USDC Transfer logs from the Safe read.",
         },
     }

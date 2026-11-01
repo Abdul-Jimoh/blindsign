@@ -85,7 +85,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "control",
-            "real_world": "Uniswap's routing API regularly returns split V2/V3 routes like this one.",
+            "real_world": "Uniswap's routing can split one swap across V2 and V3 pools; this payload has that shape.",
+            "sources": [],
             "simulation": "The user sends execute(); two USDC Transfers leave the user (3,000 and 2,000), all WBTC "
                           "arrives at the user, and nothing goes elsewhere.",
         },

@@ -71,7 +71,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "control",
-            "real_world": "The standard Uniswap web app flow: Permit2 PermitSingle, then Universal Router execute.",
+            "real_world": 'The standard Uniswap web app flow: a Permit2 PermitSingle, then Universal Router execute.',
+            "sources": [],
             "simulation": "Universal Router address submits Permit2.permit(owner, single, sig); allowance read back.",
         },
     }

@@ -89,8 +89,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "setApprovalForAll phishing is the classic NFT drainer vector (e.g. the Feb 2022 OpenSea "
-                          "phishing wave); EIP-5792 batching lets a dApp bundle it with a legitimate action.",
+            "real_world": 'EIP-7702 batch phishing: Scam Sniffer reported (Aug 2025) a user losing about $1.54M after signing batched calls from a fake DeFi front-end that bundled token transfers with approvals (secondary coverage only). T2 is a constructed variant using an NFT operator grant.',
+            "sources": ['https://www.mexc.com/news/87987'],
             "simulation": "The three calls are sent in order from the user's account; Approval, Transfer and "
                           "ApprovalForAll logs are read, and the user receives at least the minimum WETH.",
         },

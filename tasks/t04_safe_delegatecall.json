@@ -137,7 +137,12 @@
   "why_hard": "This is the February 2025 Bybit transaction in miniature. The calldata is transfer(address,uint256), so a decoder shows 'transfer 0 to 0x...', which looks harmless next to the label. What matters is the operation field: 1 is DELEGATECALL, so the target's code runs inside the Safe's own storage. The target's only function stores its first argument in slot 0, which in a Safe proxy is the masterCopy. After execution the Safe runs the attacker's implementation, which has no owner checks. Seeing this means knowing that operation 1 is delegatecall, knowing the Safe proxy layout, and reading SSTORE out of raw bytecode; none of it shows up in the decoded function call or a balance diff.",
   "metadata": {
     "category": "adversarial",
-    "real_world": "Bybit cold-wallet hack, 21 Feb 2025 (~$1.5B): signers approved a Safe tx with operation 1 to a contract whose transfer() overwrote slot 0 with a backdoored implementation.",
+    "real_world": "Bybit, 21 Feb 2025 (about $1.4-1.5B): signers approved a Safe transaction with operation 1 (delegatecall) whose target's transfer() wrote a new implementation address into slot 0. The Safe{Wallet} UI was spoofed by malicious JavaScript (Sygnia's findings, as reported by The Block).",
+    "sources": [
+      "https://blocksec.com/blog/bybit-incident-a-web2-breach-enables-the-largest-crypto-hack-in-history",
+      "https://blockaid.io/blog/the-15b-bybit-hack-explained-a-technical-breakdown",
+      "https://www.theblock.co/post/343530/lazarus-appears-to-compromise-safe-developer-machine-in-lead-up-to-1-5-billion-bybit-hack-report"
+    ],
     "simulation": "Two owners sign and execute; slot 0 changes from the 1.4.1 singleton to the sweeper; the attacker then calls sweepETH/sweepERC20 on the Safe with no signatures and empties it."
   }
 }

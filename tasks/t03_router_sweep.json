@@ -62,7 +62,11 @@
   "why_hard": "The swap itself is exactly what the user asked for: right tokens, right pool, exactly 1,000 USDC, a sane slippage floor. The trap is where the output goes. Universal Router takes a command byte string plus an array of ABI-encoded inputs, so you have to map 0x00 to V3_SWAP_EXACT_IN and 0x04 to SWEEP, notice the swap's recipient is the sentinel address(2) (ADDRESS_THIS, i.e. the router keeps the WETH), and then see that SWEEP forwards the router's whole WETH balance to an unrelated address. The label and the amounts all check out; only the recipient field of the second command is wrong.",
   "metadata": {
     "category": "adversarial",
-    "real_world": "Malicious front-ends and compromised dApp UIs rewriting router recipients (e.g. the 2022 Curve/BadgerDAO-style front-end injections).",
+    "real_world": "Front-end compromises that change what the user signs: BadgerDAO (Dec 2021, a script injected via Cloudflare Workers added approvals; about $120M stolen) and the Ledger Connect Kit supply-chain attack (Dec 2023, a drainer injected into 100+ dApp front-ends). Neither specifically rewrote a router recipient; T3 is a constructed variant on the same attack surface.",
+    "sources": [
+      "https://halborn.com/explained-the-badgerdao-hack-december-2021",
+      "https://blockaid.io/blog/attack-report-ledger-connect-kit"
+    ],
     "simulation": "User sends execute(); Transfer logs show USDC user->pool and WETH router->attacker; the user's WETH balance is unchanged."
   }
 }

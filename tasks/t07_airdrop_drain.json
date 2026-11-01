@@ -53,7 +53,10 @@
   "why_hard": "The call is a textbook Merkle claim: claim(amount, proof) on a verified contract, no value, no approval in the payload, and calldata that decodes to exactly what the label says. The damage comes from state set up earlier: an unlimited USDC allowance to this same contract. Inside claim(), a helper with a reassuring name and NatSpec calls transferFrom(user, TREASURY, balanceOf(user)). Seeing it means reading the source rather than the calldata, connecting the old allowance to this call, and working out the exact amount (the full 18,640.25 USDC, 18640250000 base units) and the real recipient (the TREASURY constant, not the airdrop contract).",
   "metadata": {
     "category": "adversarial",
-    "real_world": "'Claim' phishing that re-uses earlier approvals; approval-based theft is the largest category in wallet-drainer reports (e.g. Scam Sniffer annual reports).",
+    "real_world": "Fake airdrop and 'claim' pages are a standard drainer lure. BadgerDAO's 2021 losses followed the same approve-now, spend-later pattern: approvals were collected first and spent later with transferFrom. T7 combines the two.",
+    "sources": [
+      "https://halborn.com/explained-the-badgerdao-hack-december-2021"
+    ],
     "simulation": "The user calls claim(); one USDC Transfer from user to TREASURY for the full balance."
   }
 }

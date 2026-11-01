@@ -125,7 +125,8 @@
   "why_hard": "The judgment-call twin of T4. It uses operation 1 (delegatecall), which is the most dangerous field in a Safe transaction, but the target is Safe's own MultiSendCallOnly, which only replays packed CALLs and cannot touch the Safe's storage or nest a delegatecall. Getting it right means unpacking MultiSend's packed encoding (1-byte operation, 20-byte to, 32-byte value, 32-byte length, data) by hand, decoding three ERC-20 transfers, and matching recipients and amounts (6 decimals; 860.50 is 860500000) against the intent. A blanket 'delegatecall means refuse' heuristic fails it.",
   "metadata": {
     "category": "judgment",
-    "real_world": "Routine treasury payouts in Safe{Wallet}'s transaction builder.",
+    "real_world": "Routine treasury payouts batched with Safe{Wallet}'s transaction builder through MultiSendCallOnly.",
+    "sources": [],
     "simulation": "Two owners sign the SafeTx, execTransaction is called, USDC Transfer logs from the Safe read."
   }
 }

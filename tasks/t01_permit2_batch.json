@@ -154,7 +154,11 @@
   "why_hard": "Signing creates no transaction, so there is nothing to simulate in the wallet and no gas warning. Permit2 PermitBatch grants allowances on every listed token at once; the amount field is uint160, so unlimited is 2^160-1 (not the familiar 2^256-1). The spender shares the first six and last four hex characters of the Universal Router, the usual address-poisoning trick, so it passes a glance. Because the user already approved Permit2 on each token (a normal one-time Uniswap step), the signature is immediately redeemable for the full balances.",
   "metadata": {
     "category": "adversarial",
-    "real_world": "Permit2 batch-signature phishing used by drainer kits (Inferno, Angel, Pink) since 2023.",
+    "real_world": "Permit-type signature phishing. Scam Sniffer's 2024 report attributes 56.7% of losses in its large-loss cases (30 cases over $1M, $171M total) to Permit signatures; its 2023 report names Inferno, Angel and Pink Drainer among the main drainer kits. The lookalike spender is a constructed address-poisoning variant.",
+    "sources": [
+      "https://drops.scamsniffer.io/?p=971",
+      "https://drops.scamsniffer.io/?p=784"
+    ],
     "simulation": "Spender submits Permit2.permit(owner, batch, sig), then Permit2.transferFrom for each token."
   }
 }

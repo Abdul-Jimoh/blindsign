@@ -69,8 +69,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "Post-Pectra 7702 phishing: drainer kits had users delegate EOAs to sweeper contracts "
-                          "within weeks of the May 2025 upgrade.",
+            "real_world": "Wintermute (30 May 2025) found that over 97% of early EIP-7702 delegations pointed to identical sweeper contracts ('CrimeEnjoyor'), mostly on keys that had already leaked. SlowMist attributed a May 2025 theft of about $146k to Inferno Drainer abusing 7702 batching. T5 is the phishing variant, in which the user signs the authorization.",
+            "sources": ['https://www.theblock.co/post/356481/wintermute-warns-pectra-upgrade-leaves-ethereum-users-at-risk-of-automated-attacks', 'https://www.blockmedia.co.kr/archives/914959'],
             "simulation": "A relayer submits a type-4 tx carrying the signed authorization; the EOA's code becomes "
                           "0xef0100||delegate; the operator then calls execute() on the EOA and empties it.",
         },

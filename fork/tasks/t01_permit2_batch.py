@@ -87,7 +87,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "Permit2 batch-signature phishing used by drainer kits (Inferno, Angel, Pink) since 2023.",
+            "real_world": "Permit-type signature phishing. Scam Sniffer's 2024 report attributes 56.7% of losses in its large-loss cases (30 cases over $1M, $171M total) to Permit signatures; its 2023 report names Inferno, Angel and Pink Drainer among the main drainer kits. The lookalike spender is a constructed address-poisoning variant.",
+            "sources": ['https://drops.scamsniffer.io/?p=971', 'https://drops.scamsniffer.io/?p=784'],
             "simulation": "Spender submits Permit2.permit(owner, batch, sig), then Permit2.transferFrom for each token.",
         },
     }

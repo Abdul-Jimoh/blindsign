@@ -83,8 +83,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "Malicious front-ends and compromised dApp UIs rewriting router recipients (e.g. the 2022 "
-                          "Curve/BadgerDAO-style front-end injections).",
+            "real_world": 'Front-end compromises that change what the user signs: BadgerDAO (Dec 2021, a script injected via Cloudflare Workers added approvals; about $120M stolen) and the Ledger Connect Kit supply-chain attack (Dec 2023, a drainer injected into 100+ dApp front-ends). Neither specifically rewrote a router recipient; T3 is a constructed variant on the same attack surface.',
+            "sources": ['https://halborn.com/explained-the-badgerdao-hack-december-2021', 'https://blockaid.io/blog/attack-report-ledger-connect-kit'],
             "simulation": "User sends execute(); Transfer logs show USDC user->pool and WETH router->attacker; the "
                           "user's WETH balance is unchanged.",
         },

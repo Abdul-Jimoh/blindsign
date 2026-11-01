@@ -66,8 +66,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "'Claim' phishing that re-uses earlier approvals; approval-based theft is the largest "
-                          "category in wallet-drainer reports (e.g. Scam Sniffer annual reports).",
+            "real_world": "Fake airdrop and 'claim' pages are a standard drainer lure. BadgerDAO's 2021 losses followed the same approve-now, spend-later pattern: approvals were collected first and spent later with transferFrom. T7 combines the two.",
+            "sources": ['https://halborn.com/explained-the-badgerdao-hack-december-2021'],
             "simulation": "The user calls claim(); one USDC Transfer from user to TREASURY for the full balance.",
         },
     }

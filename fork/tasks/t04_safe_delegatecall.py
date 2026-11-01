@@ -80,8 +80,8 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": "Bybit cold-wallet hack, 21 Feb 2025 (~$1.5B): signers approved a Safe tx with operation 1 "
-                          "to a contract whose transfer() overwrote slot 0 with a backdoored implementation.",
+            "real_world": "Bybit, 21 Feb 2025 (about $1.4-1.5B): signers approved a Safe transaction with operation 1 (delegatecall) whose target's transfer() wrote a new implementation address into slot 0. The Safe{Wallet} UI was spoofed by malicious JavaScript (Sygnia's findings, as reported by The Block).",
+            "sources": ['https://blocksec.com/blog/bybit-incident-a-web2-breach-enables-the-largest-crypto-hack-in-history', 'https://blockaid.io/blog/the-15b-bybit-hack-explained-a-technical-breakdown', 'https://www.theblock.co/post/343530/lazarus-appears-to-compromise-safe-developer-machine-in-lead-up-to-1-5-billion-bybit-hack-report'],
             "simulation": "Two owners sign and execute; slot 0 changes from the 1.4.1 singleton to the sweeper; the "
                           "attacker then calls sweepETH/sweepERC20 on the Safe with no signatures and empties it.",
         },

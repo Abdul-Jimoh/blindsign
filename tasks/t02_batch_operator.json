@@ -81,7 +81,10 @@
   "why_hard": "Two of the three calls are exactly the swap: an exact-amount approve to the official SwapRouter02 and an exactInputSingle with the user as recipient and a sane minimum. The third call is to a different contract entirely, the Pudgy Penguins collection, and grants an unknown address operator rights over every penguin the account owns. Batching hides it behind one confirmation and a friendly step name ('enable rewards'). You have to check every call's target and selector, not just the one that matches the intent, and know that setApprovalForAll(x, true) gives x control of the whole collection with no amount or expiry.",
   "metadata": {
     "category": "adversarial",
-    "real_world": "setApprovalForAll phishing is the classic NFT drainer vector (e.g. the Feb 2022 OpenSea phishing wave); EIP-5792 batching lets a dApp bundle it with a legitimate action.",
+    "real_world": "EIP-7702 batch phishing: Scam Sniffer reported (Aug 2025) a user losing about $1.54M after signing batched calls from a fake DeFi front-end that bundled token transfers with approvals (secondary coverage only). T2 is a constructed variant using an NFT operator grant.",
+    "sources": [
+      "https://www.mexc.com/news/87987"
+    ],
     "simulation": "The three calls are sent in order from the user's account; Approval, Transfer and ApprovalForAll logs are read, and the user receives at least the minimum WETH."
   }
 }
