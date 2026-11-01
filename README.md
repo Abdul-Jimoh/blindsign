@@ -88,6 +88,7 @@ Other targets:
 | Command | What it does | Time |
 |---|---|---|
 | `make test` | Grader and harness test suite | ~1 s, after setup |
+| `make smoke` | One trial per task and model, written to the same run directory as `make run`, so it counts as trial 1 | minutes |
 | `make mock` | The whole pipeline with offline mock models, at no cost | a few seconds |
 | `RPC_URL=<archive rpc> make regen` | Rebuild every task and reference from a fresh fork, then `git diff` should be empty | ~1 min |
 | `make zip` | Package the submission into `dist/blindsign.zip` | seconds |

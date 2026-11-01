@@ -3,8 +3,10 @@ VENV ?= .venv
 BIN := $(VENV)/bin
 FORK_VENV ?= fork/.venv
 RESULTS ?= $(lastword $(sort $(wildcard results/20*)))
+# smoke and run share a run directory, so the smoke trial counts as trial 1 of the full run.
+RUN_ID ?= $(if $(RESULTS),$(notdir $(RESULTS)),$(shell date -u +%Y-%m-%d))
 
-.PHONY: all setup test grade run estimate mock regen zip clean
+.PHONY: all setup test grade run smoke estimate mock regen zip clean
 
 all: setup test grade
 
@@ -23,7 +25,10 @@ grade: setup
 	else echo "no results/<date>/ directory yet"; fi
 
 run: setup
-	$(BIN)/python run_eval.py run
+	$(BIN)/python run_eval.py run --run-id $(RUN_ID)
+
+smoke: setup
+	$(BIN)/python run_eval.py run --trials 1 --run-id $(RUN_ID)
 
 estimate: setup
 	$(BIN)/python run_eval.py estimate
