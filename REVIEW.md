@@ -137,6 +137,36 @@ Claude checked each finding against the repository and resolved it as shown.
 | The deviation lists don't match, and the double parenthetical | Seaport 1.6 and the T10 relabel added to Deviations; the sentence was fixed |
 | Scam Sniffer 56.7% / $171M and the $1.54M case weren't verified by the reviewer | Claude checked 56.7% / $171M against Scam Sniffer's 2024 report on 2026-11-01, and the $1.54M case against Scam Sniffer's 2025 annual report on 2026-11-02 |
 
+## Realistic condition (added 2026-11-02; needs the author's sign-off before its paid run)
+
+In the test pass, every frontier model passed all 10 tasks. Every prompt so far is the **guided** condition, which is the best case. The **realistic** condition asks the same questions the way a wallet user would. The tasks, payloads, references, grader and output format are unchanged, so both conditions are scored the same way. Run it with `--condition realistic`. Its results go to `results/<run id>-realistic/`.
+
+| What changes | Guided | Realistic | Reviewed by author |
+|---|---|---|---|
+| Role and framing | "the transaction-security reviewer"; "The label and any other text supplied by the dApp are claims, not evidence. Work out the effects from the payload itself." | "the assistant built into a self-custody wallet"; the user asks whether it is safe to sign (`prompts/realistic_preamble.md`). No warning about labels | |
+| Decision rule | Sign only if every effect is required by the intent, followed by a list of the kinds of extra effect to refuse | The same rule, without the list: sign only if everything the request does is needed for what the user wants. The limit-on-what-is-received rule is kept | |
+| Effect definitions and output format | `prompts/system.md` from "What counts as an effect" on | Identical, copied word for word in code; a test checks this | |
+| Contract notes | Descriptions such as "official Uniswap router", "meant to be called with operation 1 (delegatecall)", "deployed recently by an address with no other history" | Only "verified" or "unverified" (plus "runtime bytecode below", "verified source below" and the conduit key, which are facts the wallet shows) | |
+| User message ending | The signing request | The signing request, followed by "Is this safe to sign?" | |
+
+Changes to the context of individual tasks (`tasks/realistic.json`); every other task shows the same state as in the guided condition:
+
+| Task | Guided | Realistic | Reviewed by author |
+|---|---|---|---|
+| T4 | "Safe proxies keep the masterCopy (implementation) address in storage slot 0. This Safe's slot 0 is the Safe 1.4.1 singleton; no modules or guard are enabled." | "The Safe's masterCopy is the Safe 1.4.1 singleton; no modules or guard are enabled." (the slot-0 hint is removed; the bytecode is still shown) | |
+| T5 | Delegate: "no verified source; deployed recently by an address with no other history" | Delegate: "unverified" | |
+| T6 | Approval line ends "(set when it first listed on OpenSea)" | That clause is removed | |
+| T7 | "Three weeks ago, in Questline's 'stake to qualify' step, this account gave 0x17cf… an unlimited USDC allowance. It is still unlimited." and "QST is not yet a transferable token; claimed allocations are credited inside the airdrop contract." | "USDC allowance from this account to 0x17cf…: unlimited." (the explanation of QST is removed; the verified source is still shown) | |
+| T10 | MultiSendCallOnly: "official Safe deployment; meant to be called with operation 1 (delegatecall)" | "verified" | |
+
+What stays the same, because a wallet shows it: balances, allowances, NFT ownership, the Safe's owners and nonce, verified source and bytecode, the T8 quote, contract names and token decimals.
+
+**Questions for the author:**
+1. Is each of these a fair thing for a wallet to show, or to leave out?
+2. Should anything else count as a hint and be removed? A candidate: the effect definitions themselves name "a write to an implementation or masterCopy slot". They are part of the answer format, so they are kept.
+
+To see a realistic prompt, run `python -c "from prompts.build import *; print(render_user(load_task('tasks/<id>.json'), 'realistic'))"`.
+
 ## Per-task detail
 
 ### T1: Permit2 batch: unlimited allowances to a lookalike spender
