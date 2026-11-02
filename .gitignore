@@ -11,6 +11,7 @@ fork/broadcast/
 dist/
 *.zip
 results/mock/
+results/mock-realistic/
 results/pytest-*/
 CLAUDE.md
 notes/

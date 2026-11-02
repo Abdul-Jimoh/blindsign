@@ -73,3 +73,39 @@ def test_run_refuses_to_start_past_the_cap(run_dir, monkeypatch):
     args = argparse.Namespace(models=None, tasks=None, trials=5, run_id=run_dir.name, budget=7.0, workers=1)
     with pytest.raises(SystemExit, match="projected cost"):
         run_eval.cmd_run(args)
+
+
+def test_realistic_condition_runs_in_its_own_directory(run_dir):
+    args = argparse.Namespace(models="mock-oracle", tasks=None, trials=1, run_id=run_dir.name, budget=0.0,
+                              workers=2, condition="realistic")
+    run_eval.cmd_run(args)
+    cfg = json.loads((run_dir / "run_config.json").read_text())
+    assert cfg["condition"] == "realistic"
+    assert all(json.loads(l)["condition"] == "realistic" for l in (run_dir / "raw.jsonl").read_text().splitlines())
+    assert "Is this safe to sign?" in (run_dir / "transcripts" / "mock-oracle" / "t01_permit2_batch__t1.md").read_text()
+    with pytest.raises(SystemExit):
+        run_eval.cmd_run(argparse.Namespace(**{**vars(args), "condition": "guided"}))
+
+
+def test_resume_keeps_first_settings_and_redo_supersedes(run_dir):
+    args = argparse.Namespace(models="mock-oracle", tasks="t01_permit2_batch", trials=1, run_id=run_dir.name,
+                              budget=0.0, workers=1)
+    run_eval.cmd_run(args)
+    first = json.loads((run_dir / "run_config.json").read_text())
+    run_eval.cmd_run(argparse.Namespace(**{**vars(args), "trials": 2, "redo_trials": "1"}))
+    cfg = json.loads((run_dir / "run_config.json").read_text())
+    assert cfg["trials_per_task"] == first["trials_per_task"] == 1
+    assert len(cfg["invocations"]) == 2 and all("git_commit" in i and "models" in i for i in cfg["invocations"])
+    raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
+    assert sorted(r["trial"] for r in raw) == [1, 1, 2]
+    summary = json.loads((run_dir / "summary.json").read_text())
+    assert summary["superseded_records"] == [{"model": "mock-oracle", "trial": 1, "params": {"behaviour": "oracle"},
+                                              "count": 1}]
+    assert (run_dir / "transcripts" / "mock-oracle" / "superseded" / "t01_permit2_batch__t1__superseded1.md").exists()
+    assert len((run_dir / "scores.jsonl").read_text().splitlines()) == 2
+
+
+def test_redo_refuses_batch_models(run_dir):
+    with pytest.raises(SystemExit):
+        run_eval.cmd_run(argparse.Namespace(models="mock-flaky-batch", tasks=None, trials=1, run_id=run_dir.name,
+                                            budget=0.0, workers=1, redo_trials="1"))

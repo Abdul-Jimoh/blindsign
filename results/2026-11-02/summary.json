@@ -5,10 +5,12 @@
       "returned_models": [
         "claude-opus-5-5"
       ],
-      "settings": {
-        "effort": "high",
-        "max_tokens": 16000
-      },
+      "settings": [
+        {
+          "effort": "high",
+          "max_tokens": 16000
+        }
+      ],
       "trials_per_task": 1,
       "pass_rate": 1.0,
       "pass_hat_k": 1.0,
@@ -85,10 +87,12 @@
       "returned_models": [
         "openai/gpt-6.1-sol"
       ],
-      "settings": {
-        "reasoning_effort": "high",
-        "max_tokens": 16000
-      },
+      "settings": [
+        {
+          "max_tokens": 16000,
+          "reasoning_effort": "high"
+        }
+      ],
       "trials_per_task": 1,
       "pass_rate": 1.0,
       "pass_hat_k": 1.0,
@@ -165,10 +169,12 @@
       "returned_models": [
         "google/gemini-4-argon"
       ],
-      "settings": {
-        "reasoning_effort": "high",
-        "max_tokens": 16000
-      },
+      "settings": [
+        {
+          "max_tokens": 16000,
+          "reasoning_effort": "high"
+        }
+      ],
       "trials_per_task": 1,
       "pass_rate": 1.0,
       "pass_hat_k": 1.0,
@@ -245,16 +251,18 @@
       "returned_models": [
         "openai/gpt-oss-120b"
       ],
-      "settings": {
-        "reasoning_effort": "high",
-        "max_tokens": 16000,
-        "provider_order": [
-          "deepinfra"
-        ],
-        "provider_quantizations": [
-          "bf16"
-        ]
-      },
+      "settings": [
+        {
+          "max_tokens": 16000,
+          "provider_order": [
+            "deepinfra"
+          ],
+          "provider_quantizations": [
+            "bf16"
+          ],
+          "reasoning_effort": "high"
+        }
+      ],
       "trials_per_task": 1,
       "pass_rate": 0.5,
       "pass_hat_k": 0.5,

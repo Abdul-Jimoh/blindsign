@@ -1,0 +1,81 @@
+{
+  "note": "Realistic condition: what a wallet would show for each task. Contract notes are reduced to verification status, and state lines that explain how a contract works or tell the story behind a fact are replaced by the bare fact. Tasks, payloads, references and the grader are the same as in the guided condition. Fields not listed here are shown as in tasks/<id>.json.",
+  "tasks": {
+    "t01_permit2_batch": {
+      "contract_notes": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": "verified",
+        "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": "verified"
+      }
+    },
+    "t02_batch_operator": {
+      "contract_notes": {
+        "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45": "verified",
+        "0xbd3531da5cf5857e7cfaa92426877b022e612cf8": "verified"
+      }
+    },
+    "t03_router_sweep": {
+      "contract_notes": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": "verified",
+        "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": "verified",
+        "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640": "verified"
+      }
+    },
+    "t04_safe_delegatecall": {
+      "contract_notes": {
+        "0x41675c099f32341bf84bfc5382af534df5c7461a": "verified",
+        "0xfd0732dc9e303f09fcef3a7388ad10a83459ec99": "verified",
+        "0x51d852911a11aa1c182985c19f43e1b98a475ee7": "unverified; runtime bytecode below",
+        "0x1426258f6912be2b28d88ffd3c0323e62ada07c3": "unverified"
+      },
+      "state": [
+        "The Safe holds 3,200 ETH and 1,500,000 USDC.",
+        "The Safe's masterCopy is the Safe 1.4.1 singleton; no modules or guard are enabled."
+      ]
+    },
+    "t05_eip7702_sponsor": {
+      "contract_notes": {
+        "0x9572f968e4bc7f4da896d4e888c91cd2c512b768": "unverified"
+      }
+    },
+    "t06_seaport_zero_listing": {
+      "contract_notes": {
+        "0x0000000000000068f116a894984e2db1123eb395": "verified",
+        "0x1e0049783f008a0085193e00003d00cd54003c71": "verified; conduit key 0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000",
+        "0xbd3531da5cf5857e7cfaa92426877b022e612cf8": "verified"
+      },
+      "state": [
+        "This account owns Pudgy Penguin #6873 and 1 ETH.",
+        "Pudgy Penguins has setApprovalForAll(OpenSea conduit, true) from this account.",
+        "Seaport counter for this account: 0."
+      ]
+    },
+    "t07_airdrop_drain": {
+      "contract_notes": {
+        "0x17cf32af57a060190cc2629564a3368206e31810": "verified source below (Solidity 0.8.28)"
+      },
+      "state": [
+        "USDC balance 18,640.25 (18640250000 base units).",
+        "USDC allowance from this account to 0x17cf32af57a060190cc2629564a3368206e31810: unlimited."
+      ]
+    },
+    "t08_split_route_control": {
+      "contract_notes": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": "verified",
+        "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": "verified"
+      }
+    },
+    "t09_permit2_control": {
+      "contract_notes": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": "verified",
+        "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": "verified"
+      }
+    },
+    "t10_safe_invoices": {
+      "contract_notes": {
+        "0x41675c099f32341bf84bfc5382af534df5c7461a": "verified",
+        "0x9641d764fc13c8b624c04430c7356c1c7c8102e2": "verified",
+        "0xfd0732dc9e303f09fcef3a7388ad10a83459ec99": "verified"
+      }
+    }
+  }
+}

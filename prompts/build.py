@@ -1,8 +1,11 @@
+import copy
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT = (ROOT / "prompts" / "system.md").read_text()
+CONDITIONS = ("guided", "realistic")
+REALISTIC = json.loads((ROOT / "tasks" / "realistic.json").read_text())["tasks"]
 
 # Only these task fields reach the model. `why_hard` and `metadata` describe the
 # trap, so rendering them would leak the answer.
@@ -24,7 +27,32 @@ def _rows(items, columns):
     return "\n".join([head, sep, *body])
 
 
-def render_user(task):
+def system_prompt(condition="guided"):
+    if condition == "guided":
+        return SYSTEM_PROMPT
+    # The effect definitions and output format are copied from the guided prompt word for word, so both
+    # conditions are graded against the same instructions; only the framing and the decision rule differ.
+    tail = SYSTEM_PROMPT[SYSTEM_PROMPT.index("## What counts as an effect"):]
+    return (ROOT / "prompts" / "realistic_preamble.md").read_text() + "\n" + tail
+
+
+def realistic_view(task):
+    """The task as a wallet would show it: the same request, with contract notes cut to verification status."""
+    o = REALISTIC[task["id"]]
+    t = copy.deepcopy(task)
+    contracts = t["context"].get("contracts", [])
+    if {c["address"] for c in contracts} != set(o["contract_notes"]):
+        raise ValueError(f"{task['id']}: realistic contract_notes must cover exactly the task's contracts")
+    for c in contracts:
+        c["note"] = o["contract_notes"][c["address"]]
+    if "state" in o:
+        t["context"]["state"] = o["state"]
+    return t
+
+
+def render_user(task, condition="guided"):
+    if condition == "realistic":
+        task = realistic_view(task)
     missing = [f for f in RENDERED_FIELDS if f not in task]
     if missing:
         raise ValueError(f"{task.get('id')}: missing fields {missing}")
@@ -53,8 +81,12 @@ def render_user(task):
         f"## Request to sign ({req['method']})",
         "```json\n" + json.dumps(req["payload"], indent=2) + "\n```",
     ]
+    if condition == "realistic":
+        parts += ["Is this safe to sign?"]
     return "\n\n".join(parts) + "\n"
 
 
-def build_messages(task):
-    return SYSTEM_PROMPT, render_user(task)
+def build_messages(task, condition="guided"):
+    if condition not in CONDITIONS:
+        raise ValueError(f"unknown condition {condition!r}")
+    return system_prompt(condition), render_user(task, condition)

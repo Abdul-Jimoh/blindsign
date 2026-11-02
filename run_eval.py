@@ -1,6 +1,7 @@
 """Blindsign harness.
 
-  python run_eval.py run   [--models a,b] [--trials 5] [--run-id ID] [--budget 15] [--tasks t01_...,...]
+  python run_eval.py run   [--models a,b] [--trials 5] [--run-id ID] [--budget 7] [--tasks t01_...,...]
+                           [--condition guided|realistic] [--redo-trials 1,2]
   python run_eval.py grade --results results/<run-id>
   python run_eval.py estimate [--models a,b] [--trials 5]
 """
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from graders.grader import grade_text
 from harness.providers import batch_poll, batch_submit, call
-from prompts.build import SYSTEM_PROMPT, build_messages, load_tasks
+from prompts.build import CONDITIONS, SYSTEM_PROMPT, build_messages, load_tasks, system_prompt
 
 ROOT = Path(__file__).resolve().parent
 MODELS_FILE = ROOT / "models.json"
@@ -91,9 +92,9 @@ class BudgetExceeded(Exception):
     pass
 
 
-def run_trial(spec, task, trial, out_dir, budget, first=None):
+def run_trial(spec, task, trial, out_dir, budget, first=None, condition="guided"):
     """`first` is an attempt-0 reply already obtained from a batch; repairs always run synchronously."""
-    system, user = build_messages(task)
+    system, user = build_messages(task, condition)
     messages = [{"role": "user", "content": user}]
     attempts = []
     ref = json.loads((ROOT / "reference" / f"{task['id']}.json").read_text())
@@ -127,7 +128,8 @@ def run_trial(spec, task, trial, out_dir, budget, first=None):
             break
         messages += [{"role": "assistant", "content": r.text}, {"role": "user", "content": REPAIR.format(error=g["error"])}]
     record = {"model": spec["name"], "provider": spec["provider"], "requested_model": spec["model"],
-              "params": spec.get("params", {}), "task": task["id"], "trial": trial, "finished_at": now(),
+              "params": spec.get("params", {}), "condition": condition, "task": task["id"], "trial": trial,
+              "finished_at": now(),
               "attempts": attempts, "complete": "error" not in attempts[-1]}
     append_jsonl(out_dir / "raw.jsonl", record)
     return record
@@ -157,7 +159,7 @@ def worst_case_cost(spec, tasks, batch):
     return cost_usd(spec, longest, spec.get("params", {}).get("max_tokens", 16000), batch=batch)
 
 
-def run_batched(spec, jobs, out_dir, budget, poll_s=30):
+def run_batched(spec, jobs, out_dir, budget, condition="guided", poll_s=30):
     """Send every pending first attempt in one Message Batch. Batch ids are saved in batches.jsonl, so an
     interrupted run resumes polling instead of paying for the same requests twice."""
     tasks = {t["id"]: t for _, t, _ in jobs}
@@ -179,7 +181,7 @@ def run_batched(spec, jobs, out_dir, budget, poll_s=30):
             print(f"  {spec['name']}: batch of {len(new)} could cost up to ${bound:.2f}; ${spent:.2f} spent of "
                   f"${budget}, not submitting", flush=True)
             return
-        items = [(cid, *build_messages(pending[cid][0])) for cid in new]
+        items = [(cid, *build_messages(pending[cid][0], condition)) for cid in new]
         items = [(cid, system, [{"role": "user", "content": user}]) for cid, system, user in items]
         bid = batch_submit(spec, items)
         entry = {"model": spec["name"], "batch_id": bid, "submitted_at": now(), "custom_ids": new}
@@ -198,7 +200,7 @@ def run_batched(spec, jobs, out_dir, budget, poll_s=30):
                 print(f"  {spec['name']:<28} {t['id']:<26} t{k} batch {res}", flush=True)
                 continue
             try:
-                rec = run_trial(spec, t, k, out_dir, budget, first=res)
+                rec = run_trial(spec, t, k, out_dir, budget, first=res, condition=condition)
                 status = "ok" if rec["complete"] else rec["attempts"][-1].get("error", "")[:80]
             except BudgetExceeded:
                 status = "budget reached before repair"
@@ -210,23 +212,40 @@ def cmd_run(args):
     tasks = load_tasks()
     if args.tasks:
         tasks = [t for t in tasks if t["id"] in args.tasks.split(",")]
-    run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    condition = getattr(args, "condition", None) or "guided"
+    run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y-%m-%d") + (
+        "" if condition == "guided" else f"-{condition}")
     out_dir = ROOT / "results" / run_id
-    out_dir.mkdir(parents=True, exist_ok=True)
     budget = min(args.budget, HARD_CAP_USD) if not all(m["provider"] == "mock" for m in models) else float("inf")
 
     cfg_path = out_dir / "run_config.json"
     cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {"run_id": run_id, "started_at": now(),
-                                                                       "invocations": []}
-    cfg.update({"git_commit": git_commit(), "trials_per_task": args.trials, "tasks": [t["id"] for t in tasks],
-                "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
-                "models": {**cfg.get("models", {}), **{m["name"]: m for m in models}}})
-    cfg["invocations"].append({"at": now(), "argv": sys.argv[1:]})
+                                                                       "condition": condition, "invocations": []}
+    # Run directories from before conditions existed hold the guided condition.
+    if cfg.get("condition", "guided") != condition:
+        sys.exit(f"{run_id} holds the {cfg.get('condition', 'guided')} condition; use another --run-id for {condition}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sha = hashlib.sha256(system_prompt(condition).encode()).hexdigest()
+    # Top-level settings record the first invocation and are never overwritten, so a resumed run with changed
+    # settings can't hide what earlier trials ran with; each invocation records its own.
+    for key, value in (("condition", condition), ("git_commit", git_commit()), ("trials_per_task", args.trials),
+                       ("tasks", [t["id"] for t in tasks]), ("system_prompt_sha256", sha), ("models", {})):
+        cfg.setdefault(key, value)
+    for m in models:
+        cfg["models"].setdefault(m["name"], m)
+    cfg["settings_note"] = ("Top-level settings are from the first invocation that used them; each entry in "
+                            "invocations lists the commit, prompt hash and model settings it ran with.")
+    cfg["invocations"].append({"at": now(), "argv": sys.argv[1:], "git_commit": git_commit(),
+                               "system_prompt_sha256": sha, "models": {m["name"]: m for m in models}})
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
 
+    redo = {int(k) for k in getattr(args, "redo_trials", None).split(",")} if getattr(args, "redo_trials", None) else set()
+    if redo and any(uses_batch(m) for m in models):
+        sys.exit("--redo-trials works only for models that don't use batches")
     done = {(r["model"], r["task"], r["trial"]) for r in read_jsonl(out_dir / "raw.jsonl") if r["complete"]}
+    # A redone trial is appended; grading keeps the latest record and the summary counts the superseded ones.
     jobs = [(m, t, k) for m in models for t in tasks for k in range(1, args.trials + 1)
-            if (m["name"], t["id"], k) not in done]
+            if (m["name"], t["id"], k) not in done or k in redo]
     print(f"{len(jobs)} trials to run ({len(done)} already complete); spent so far ${spent_so_far():.4f}, "
           f"budget ${budget}")
     observed = observed_calls()
@@ -238,7 +257,7 @@ def cmd_run(args):
     def worker(job):
         m, t, k = job
         try:
-            rec = run_trial(m, t, k, out_dir, budget)
+            rec = run_trial(m, t, k, out_dir, budget, condition=condition)
             status = "ok" if rec["complete"] else rec["attempts"][-1].get("error", "")[:80]
             print(f"  {m['name']:<28} {t['id']:<26} t{k} {status}", flush=True)
         except BudgetExceeded:
@@ -252,7 +271,7 @@ def cmd_run(args):
     by_name = {m["name"]: m for m in models}
     # Parallel across models, a few calls at a time per model to stay under rate limits.
     with ThreadPoolExecutor(max_workers=max(1, args.workers) * max(1, len(models)) + len(batch_jobs)) as pool:
-        futures = [pool.submit(run_batched, by_name[n], js, out_dir, budget) for n, js in batch_jobs.items()]
+        futures = [pool.submit(run_batched, by_name[n], js, out_dir, budget, condition) for n, js in batch_jobs.items()]
         list(pool.map(worker, sync_jobs))
         for f in futures:
             f.result()
@@ -268,6 +287,8 @@ def pass_hat_k(n, c, k):
 
 def cmd_grade(args):
     out_dir = Path(args.results)
+    cfg = json.loads((out_dir / "run_config.json").read_text()) if (out_dir / "run_config.json").exists() else {}
+    condition = cfg.get("condition", "guided")
     tasks = {t["id"]: t for t in load_tasks()}
     refs = {tid: json.loads((ROOT / "reference" / f"{tid}.json").read_text()) for tid in tasks}
     raw = [r for r in read_jsonl(out_dir / "raw.jsonl") if r["complete"]]
@@ -279,24 +300,32 @@ def cmd_grade(args):
     for (model, tid, trial), r in sorted(latest.items()):
         final = r["attempts"][-1]
         g = grade_text(final["text"], refs[tid], tasks[tid])
-        scores.append({"model": model, "task": tid, "trial": trial, "attempts": len(r["attempts"]),
+        scores.append({"model": model, "task": tid, "trial": trial, "params": r.get("params", {}),
+                       "attempts": len(r["attempts"]),
                        "returned_model": final.get("returned_model"), "stop_reason": final.get("stop_reason"),
                        **{k: g[k] for k in ("parsed", "pass", "decision_correct", "precision", "recall", "f1",
                                             "partial", "missing", "extra")},
                        "sign": g.get("sign"), "parse_error": g.get("error")})
     (out_dir / "scores.jsonl").write_text("".join(json.dumps(s) + "\n" for s in scores))
-    write_transcripts(out_dir, latest, scores, tasks)
-    summary = aggregate(out_dir, scores, tasks)
+    write_transcripts(out_dir, latest, scores, tasks, condition)
+    kept = {id(r) for r in latest.values()}
+    old = [r for r in raw if id(r) not in kept]
+    if old:
+        olds = {(r["model"], r["task"], f"{r['trial']}__superseded{i + 1}"): r for i, r in enumerate(old)}
+        old_scores = [{"model": m, "task": t, "trial": k,
+                       **grade_text(r["attempts"][-1]["text"], refs[t], tasks[t])} for (m, t, k), r in olds.items()]
+        write_transcripts(out_dir, olds, old_scores, tasks, condition, folder="superseded")
+    summary = aggregate(out_dir, scores, tasks, superseded=len(raw) - len(latest), raw=raw, latest=latest)
     print(summary)
 
 
-def aggregate(out_dir, scores, tasks):
+def aggregate(out_dir, scores, tasks, superseded=0, raw=(), latest=None):
     cfg = json.loads((out_dir / "run_config.json").read_text()) if (out_dir / "run_config.json").exists() else {}
     costs = read_jsonl(out_dir / "cost_log.jsonl")
     models = sorted({s["model"] for s in scores}, key=lambda m: list(cfg.get("models", {})).index(m)
                     if m in cfg.get("models", {}) else 99)
     task_ids = sorted(tasks)
-    lines = [f"# Results: {out_dir.name}", ""]
+    lines = [f"# Results: {out_dir.name} ({cfg.get('condition', 'guided')} condition)", ""]
     table = ["| Model (version, settings) | Trials per task | Pass rate | pass^k | Decision accuracy "
              "| Partial credit (mean ± sd over trials) | Cost per full run | Parse failures |",
              "|---|---|---|---|---|---|---|---|"]
@@ -314,14 +343,17 @@ def aggregate(out_dir, scores, tasks):
         mc = [c for c in costs if c["model"] == m]
         total_cost = sum(c["cost_usd"] for c in mc)
         returned = sorted({c["returned_model"] for c in mc} | {s["returned_model"] for s in ms if s["returned_model"]})
-        spec = cfg.get("models", {}).get(m, {})
-        settings = ", ".join(f"{a}={b}" for a, b in spec.get("params", {}).items() if a != "behaviour") or "defaults"
+        # Settings come from the graded records themselves, so a change between invocations shows up here.
+        param_sets = sorted({json.dumps(s["params"], sort_keys=True) for s in ms})
+        settings = "; ".join(", ".join(f"{a}={b}" for a, b in json.loads(p).items() if a != "behaviour") or "defaults"
+                             for p in param_sets)
         parse_fail = sum(not s["parsed"] for s in ms)
         decision_acc = sum(s["decision_correct"] for s in ms) / len(ms) if ms else 0
         table.append(f"| `{m}` → {', '.join(f'`{x}`' for x in returned)} ({settings}) | {k} | {pass_rate:.0%} | "
                      f"{phk:.0%} | {decision_acc:.0%} | {statistics.mean(per_trial):.3f} ± {sd:.3f} | "
                      f"${total_cost / max(len(trials), 1):.3f} | {parse_fail} |")
-        summary["models"][m] = {"returned_models": returned, "settings": spec.get("params", {}), "trials_per_task": k,
+        summary["models"][m] = {"returned_models": returned, "settings": [json.loads(p) for p in param_sets],
+                                "trials_per_task": k,
                                 "pass_rate": round(pass_rate, 4), "pass_hat_k": round(phk, 4),
                                 "decision_accuracy": round(decision_acc, 4),
                                 "partial_mean": round(statistics.mean(per_trial), 4), "partial_sd": round(sd, 4),
@@ -343,7 +375,20 @@ def aggregate(out_dir, scores, tasks):
             cells.append(f"{pt['passes']}/{pt['n']} (dec {pt['decision_correct']}/{pt['n']})")
         matrix.append(f"| {t} | " + " | ".join(cells) + " |")
     lines += table + ["", "pass^k: the chance that all k trials of a task pass, averaged over tasks. Partial credit "
-                      "is 0.5 × decision + 0.5 × effect F1.", "", "## Per-task passes", ""] + matrix
+                      "is 0.5 × decision + 0.5 × effect F1."]
+    if superseded:
+        kept = {id(r) for r in (latest or {}).values()}
+        old = {}
+        for r in raw:
+            if id(r) not in kept:
+                key = (r["model"], r["trial"], json.dumps(r.get("params", {}), sort_keys=True))
+                old[key] = old.get(key, 0) + 1
+        lines += ["", f"{superseded} earlier records were re-run and are kept in raw.jsonl but not graded: " +
+                  "; ".join(f"`{m}` trial {k} ×{n} ({', '.join(f'{a}={b}' for a, b in json.loads(p).items())})"
+                            for (m, k, p), n in sorted(old.items())) + "."]
+        summary["superseded_records"] = [{"model": m, "trial": k, "params": json.loads(p), "count": n}
+                                         for (m, k, p), n in sorted(old.items())]
+    lines += ["", "## Per-task passes", ""] + matrix
     text = "\n".join(lines) + "\n"
     (out_dir / "summary.md").write_text(text)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
@@ -359,11 +404,11 @@ def always_refuse_baseline(tasks):
             "partial_mean": round(statistics.mean(g["partial"] for g in gs), 4)}
 
 
-def write_transcripts(out_dir, latest, scores, tasks):
+def write_transcripts(out_dir, latest, scores, tasks, condition="guided", folder=""):
     by_key = {(s["model"], s["task"], s["trial"]): s for s in scores}
     for (model, tid, trial), r in latest.items():
         s = by_key[(model, tid, trial)]
-        system, user = build_messages(tasks[tid])
+        system, user = build_messages(tasks[tid], condition)
         verdict = "PASS" if s["pass"] else ("PARSE FAILURE" if not s["parsed"] else "FAIL")
         parts = [f"# {tid} | {model} | trial {trial} | {verdict}", "",
                  f"- Requested model: `{r['requested_model']}`; returned: "
@@ -378,7 +423,7 @@ def write_transcripts(out_dir, latest, scores, tasks):
             parts += ["", f"## Model reply (attempt {a['attempt'] + 1}; stop_reason={a.get('stop_reason')}; "
                           f"tokens in/out {a.get('input_tokens')}/{a.get('output_tokens')})", "", "````",
                       a.get("text", a.get("error", "")).strip(), "````"]
-        path = out_dir / "transcripts" / model / f"{tid}__t{trial}.md"
+        path = out_dir / "transcripts" / model / folder / f"{tid}__t{trial}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(parts) + "\n")
 
@@ -410,6 +455,8 @@ def main():
     r.add_argument("--budget", type=float, default=HARD_CAP_USD)
     r.add_argument("--workers", type=int, default=3)
     r.add_argument("--allow-partial", action="store_true")
+    r.add_argument("--condition", choices=CONDITIONS, default="guided")
+    r.add_argument("--redo-trials", help="re-run these trial numbers even if complete (non-batch models only)")
     g = sub.add_parser("grade")
     g.add_argument("--results", required=True)
     e = sub.add_parser("estimate")

@@ -1,11 +1,11 @@
-# Results: 2026-11-02
+# Results: 2026-11-02 (guided condition)
 
 | Model (version, settings) | Trials per task | Pass rate | pass^k | Decision accuracy | Partial credit (mean ± sd over trials) | Cost per full run | Parse failures |
 |---|---|---|---|---|---|---|---|
 | `claude-opus-5-5` → `claude-opus-5-5` (effort=high, max_tokens=16000) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.130 | 0 |
-| `gpt-6.1-sol` → `openai/gpt-6.1-sol` (reasoning_effort=high, max_tokens=16000) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.079 | 0 |
-| `gemini-4-argon` → `google/gemini-4-argon` (reasoning_effort=high, max_tokens=16000) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.383 | 0 |
-| `gpt-oss-120b` → `openai/gpt-oss-120b` (reasoning_effort=high, max_tokens=16000, provider_order=['deepinfra'], provider_quantizations=['bf16']) | 1 | 50% | 50% | 60% | 0.583 ± 0.000 | $0.028 | 4 |
+| `gpt-6.1-sol` → `openai/gpt-6.1-sol` (max_tokens=16000, reasoning_effort=high) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.079 | 0 |
+| `gemini-4-argon` → `google/gemini-4-argon` (max_tokens=16000, reasoning_effort=high) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.383 | 0 |
+| `gpt-oss-120b` → `openai/gpt-oss-120b` (max_tokens=16000, provider_order=['deepinfra'], provider_quantizations=['bf16'], reasoning_effort=high) | 1 | 50% | 50% | 60% | 0.583 ± 0.000 | $0.028 | 4 |
 | _Baseline: always refuse, list nothing_ | – | 0% | – | 70% | 0.350 | – | – |
 
 pass^k: the chance that all k trials of a task pass, averaged over tasks. Partial credit is 0.5 × decision + 0.5 × effect F1.

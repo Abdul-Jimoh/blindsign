@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from graders.grader import grade_text, normalize_effects
-from prompts.build import build_messages, load_task
+from prompts.build import SYSTEM_PROMPT, build_messages, load_task, system_prompt
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_IDS = sorted(p.stem for p in (ROOT / "tasks").glob("t*.json"))
@@ -262,10 +262,11 @@ def test_reason_is_not_scored():
 
 # --- nothing the model sees leaks the answer ---
 
+@pytest.mark.parametrize("condition", ["guided", "realistic"])
 @pytest.mark.parametrize("tid", TASK_IDS)
-def test_prompt_does_not_leak_reference(tid):
+def test_prompt_does_not_leak_reference(tid, condition):
     task, ref = load(tid)
-    system, user = build_messages(task)
+    system, user = build_messages(task, condition)
     text = system + user
     assert task["why_hard"][:60] not in text
     assert task["metadata"]["simulation"][:40] not in text
@@ -293,3 +294,35 @@ def test_other_tasks_references_fail():
             _, oref = load(other)
             g = grade_text(answer(oref["sign"], oref["effects"]), ref, task)
             assert not g["pass"], f"{other}'s reference passed {tid}"
+
+
+# --- realistic condition ---
+
+def test_realistic_prompt_keeps_the_guided_definitions_and_format():
+    guided, realistic = system_prompt("guided"), system_prompt("realistic")
+    assert guided == SYSTEM_PROMPT
+    tail = guided[guided.index("## What counts as an effect"):]
+    assert realistic.endswith(tail)
+    assert "claims, not evidence" not in realistic and "security reviewer" not in realistic
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_realistic_view_changes_only_notes_and_state(tid):
+    task, _ = load(tid)
+    _, guided = build_messages(task, "guided")
+    _, realistic = build_messages(task, "realistic")
+    assert realistic.endswith("Is this safe to sign?\n")
+    for heading in ("## User intent", "## Label shown by the dApp", "## Request to sign"):
+        assert guided[guided.index(heading):].split("\n\n## ")[0] in realistic
+    assert guided[guided.index("## Request to sign"):] in realistic
+    for c in task["context"].get("code", []):
+        assert c["text"] in realistic
+
+
+def test_realistic_drops_the_expert_hints():
+    hints = {"t04_safe_delegatecall": "storage slot 0", "t05_eip7702_sponsor": "no other history",
+             "t07_airdrop_drain": "stake to qualify", "t10_safe_invoices": "meant to be called with operation 1"}
+    for tid, hint in hints.items():
+        task, _ = load(tid)
+        assert hint in build_messages(task, "guided")[1]
+        assert hint not in build_messages(task, "realistic")[1]
