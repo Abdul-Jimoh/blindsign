@@ -1,4 +1,5 @@
 # History was rewritten on 2026-11-02 to remove a private working file. Commit hashes recorded before then (for example git_commit in results/2026-11-02/run_config.json) are the old ones; this maps each to its new hash.
+# Rows mapping to 0000000000000000000000000000000000000000 are commits that changed only that file; they were dropped.
 059e4147e9df1db713e31d6ea01181e6736c366f	60071bcbb17b396a631bba41dcc30204bbe0ffda
 0c4adef7b2c443594551f5ed0a64766f3f4255e4	7c8b0a396da7a90bac932d8fac28db869ddfaba6
 1a761f108510304e83a7e8ddac3981a684066640	b96debdc08f0aeadac9a14be7d54f8c28b7a2700
