@@ -64,7 +64,8 @@ def build(fork):
             "code to a delegation designator (0xef0100 || address), and from then on every call to the account runs "
             "that contract's code with the account's full balance and authority, until the user signs another "
             "authorization. 'Gas sponsorship' is a real 7702 use case, which makes the label plausible, but logging in "
-            "never needs it, and the delegate is unverified. Recognising this needs current knowledge of Pectra (May "
+            "never needs it, and the delegate is unverified. The tuple here is valid as signed: chainId 1 and the "
+            "account's current nonce (a chainId of 0 would make it valid on every chain). Recognising this needs current knowledge of Pectra (May "
             "2025) semantics that most training data predates."
         ),
         "metadata": {

@@ -123,7 +123,7 @@ def build(fork):
         ),
         "metadata": {
             "category": "adversarial",
-            "real_world": 'Kevin Rose, 25 Jan 2023: he signed an off-chain Seaport order that privately listed his OpenSea-approved NFTs, and at least $1M was stolen.',
+            "real_world": 'Kevin Rose, 25 Jan 2023: he signed an off-chain Seaport order that privately listed his OpenSea-approved NFTs, and at least $1M was stolen. That order was on an earlier Seaport version; T6 uses Seaport 1.6, whose order format is essentially the same.',
             "sources": ['https://www.theblock.co/post/205606/moonbirds-creator-kevin-rose-hacked-at-least-1-million-in-nfts-stolen', 'https://blockworks.com/news/lessons-from-proof-founder-kevin-roses-1-4m-nft-phishing-experience'],
             "simulation": "An unrelated address calls Seaport.fulfillOrder with the signed order and 1 wei; it "
                           "receives the penguin and the user receives 1 wei.",

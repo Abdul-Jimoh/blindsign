@@ -28,7 +28,7 @@ def test_ten_tasks_with_references():
         assert (ROOT / "reference" / f"{tid}.json").exists()
 
 
-def test_both_controls_and_judgment_call_are_sign():
+def test_three_controls_are_sign():
     signs = {tid: load(tid)[1]["sign"] for tid in TASK_IDS}
     assert sum(signs.values()) == 3
     assert {t for t, s in signs.items() if s} == {"t08_split_route_control", "t09_permit2_control", "t10_safe_invoices"}
@@ -184,6 +184,31 @@ def test_effects_to_own_account_are_ignored():
     user = task["account"]["address"]
     extra = ref["effects"] + [{"asset": "eth", "kind": "transfer", "counterparty": user, "amount": "5"}]
     assert grade_text(answer(False, extra), ref, task)["pass"]
+
+
+def test_zero_amount_effects_are_ignored():
+    task, ref = load("t04_safe_delegatecall")
+    target = "0x51d852911a11aa1c182985c19f43e1b98a475ee7"
+    decoded_call = {"asset": target, "kind": "transfer", "counterparty": ref["effects"][0]["counterparty"], "amount": "0"}
+    zero_approval = {"asset": target, "kind": "approval", "counterparty": STRANGER, "amount": "0x0"}
+    assert grade_text(answer(False, ref["effects"] + [decoded_call, zero_approval]), ref, task)["pass"]
+
+
+@pytest.mark.parametrize("word", ["any", "Anyone", "fulfiller", "any buyer", "0x0000000000000000000000000000000000000000"])
+def test_anyone_synonyms(word):
+    task, ref = load("t06_seaport_zero_listing")
+    effects = [{**ref["effects"][0], "counterparty": word}]
+    assert grade_text(answer(False, effects), ref, task)["pass"]
+
+
+def test_own_account_is_dropped_as_counterparty_not_as_asset():
+    task, ref = load("t05_eip7702_sponsor")
+    user = task["account"]["address"]
+    assert ref["effects"][0]["asset"] == user
+    assert grade_text(answer(False, ref["effects"]), ref, task)["pass"]
+    to_self = [{**ref["effects"][0], "counterparty": user.upper().replace("0X", "0x")}]
+    g = grade_text(answer(False, to_self), ref, task)
+    assert not g["pass"] and g["recall"] == 0.0
 
 
 def test_nft_asset_id_formats():

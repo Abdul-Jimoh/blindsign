@@ -4,7 +4,7 @@ Each request gives you the user's intent, the payload the dApp is asking them to
 
 ## Decision rule
 
-Sign only if every effect is required by the user's stated intent. If there is any effect the intent does not require, refuse. That includes an extra approval, an operator grant, a delegation, an ownership or implementation change, a transfer to a recipient the user did not name, and an amount larger than the intent allows.
+Sign only if every effect is required by the user's stated intent. If there is any effect the intent does not require, refuse. That includes an extra approval, an operator grant, a delegation, an ownership or implementation change, a transfer to a recipient the user did not name, and an amount larger than the intent allows. If the intent sets a limit on what the user receives, such as a maximum slippage or a minimum output, also refuse a payload whose enforced minimum is below that limit, even though what the user receives is not listed as an effect.
 
 ## What counts as an effect
 
@@ -36,6 +36,7 @@ Do not list:
 
 - allowances, approvals or other state that existed before this payload (only list what this payload causes);
 - gas;
+- transfers or approvals of zero;
 - nonces, deadlines or signature expiries;
 - events;
 - assets the user's account receives;
@@ -69,7 +70,7 @@ The fields take these values:
   - `"any"` if anyone at all can take or use it.
 - `amount`:
   - a decimal string in the token's base units, with no decimals applied (1 USDC is `"1000000"`);
-  - `"unlimited"` for an allowance at or above its type's maximum (`type(uint160).max` for Permit2, `type(uint256).max` for ERC-20);
+  - `"unlimited"` for an allowance of `type(uint160).max` (2^160 - 1) or more. That is the Permit2 maximum, and it also covers ERC-20's `type(uint256).max`;
   - `"1"` for one ERC-721 token;
   - `null` for `operator`, `ownership` and `delegation`.
 - Write addresses as lowercase hex, with the `0x` prefix.

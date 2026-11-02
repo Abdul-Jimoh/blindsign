@@ -8,7 +8,8 @@ AMOUNTLESS = {"operator", "ownership", "delegation"}
 # (Permit2 caps at uint160; ERC-20 max is uint256).
 UNLIMITED_THRESHOLD = 2**160 - 1
 UNLIMITED_WORDS = {"unlimited", "max", "maximum", "infinite", "infinity", "uint256max", "uint160max"}
-ANY_WORDS = {"any", "anyone", "anybody", "*"}
+ANY_WORDS = {"any", "anyone", "anybody", "*", "fulfiller", "any fulfiller", "buyer", "any buyer", "public",
+             "0x0000000000000000000000000000000000000000"}
 ETH_WORDS = {"eth", "ether", "native", "0x0000000000000000000000000000000000000000",
              "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}
 
@@ -101,6 +102,8 @@ def normalize_effects(effects, task):
         if cp == user:
             continue  # the prompt says assets reaching the user's own account are not listed
         amount = None if kind in AMOUNTLESS else _norm_amount(e["amount"])
+        if amount == "0":
+            continue  # the prompt says zero transfers and approvals are not listed
         out.append((_norm_asset(e["asset"], symbols), kind, cp, amount))
 
     # The prompt allows same-asset, same-counterparty transfers either split or combined.

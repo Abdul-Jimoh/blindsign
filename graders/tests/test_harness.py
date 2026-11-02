@@ -23,6 +23,9 @@ def test_mock_pipeline_end_to_end(run_dir, capsys):
     assert summary["mock-oracle"]["pass_rate"] == 1.0 and summary["mock-oracle"]["pass_hat_k"] == 1.0
     assert summary["mock-refuse-all"]["pass_rate"] == 0.0
     assert summary["mock-refuse-all"]["partial_mean"] == pytest.approx(0.35)
+    base = json.loads((run_dir / "summary.json").read_text())["baseline_always_refuse"]
+    assert base == {"pass_rate": 0.0, "decision_accuracy": 0.7, "partial_mean": 0.35}
+    assert summary["mock-refuse-all"]["decision_accuracy"] == 0.7
     assert summary["mock-flaky"]["pass_rate"] == 1.0
     raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
     assert len(raw) == 3 * 10 * 2

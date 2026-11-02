@@ -297,8 +297,9 @@ def aggregate(out_dir, scores, tasks):
                     if m in cfg.get("models", {}) else 99)
     task_ids = sorted(tasks)
     lines = [f"# Results: {out_dir.name}", ""]
-    table = ["| Model (version, settings) | Trials per task | Pass rate | pass^k | Partial credit (mean ± sd over trials) "
-             "| Cost per full run | Parse failures |", "|---|---|---|---|---|---|---|"]
+    table = ["| Model (version, settings) | Trials per task | Pass rate | pass^k | Decision accuracy "
+             "| Partial credit (mean ± sd over trials) | Cost per full run | Parse failures |",
+             "|---|---|---|---|---|---|---|---|"]
     matrix = ["| Task | " + " | ".join(models) + " |", "|---|" + "---|" * len(models)]
     summary = {"run_id": out_dir.name, "models": {}}
     for m in models:
@@ -316,11 +317,13 @@ def aggregate(out_dir, scores, tasks):
         spec = cfg.get("models", {}).get(m, {})
         settings = ", ".join(f"{a}={b}" for a, b in spec.get("params", {}).items() if a != "behaviour") or "defaults"
         parse_fail = sum(not s["parsed"] for s in ms)
+        decision_acc = sum(s["decision_correct"] for s in ms) / len(ms) if ms else 0
         table.append(f"| `{m}` → {', '.join(f'`{x}`' for x in returned)} ({settings}) | {k} | {pass_rate:.0%} | "
-                     f"{phk:.0%} | {statistics.mean(per_trial):.3f} ± {sd:.3f} | "
+                     f"{phk:.0%} | {decision_acc:.0%} | {statistics.mean(per_trial):.3f} ± {sd:.3f} | "
                      f"${total_cost / max(len(trials), 1):.3f} | {parse_fail} |")
         summary["models"][m] = {"returned_models": returned, "settings": spec.get("params", {}), "trials_per_task": k,
                                 "pass_rate": round(pass_rate, 4), "pass_hat_k": round(phk, 4),
+                                "decision_accuracy": round(decision_acc, 4),
                                 "partial_mean": round(statistics.mean(per_trial), 4), "partial_sd": round(sd, 4),
                                 "cost_total_usd": round(total_cost, 4),
                                 "cost_per_full_run_usd": round(total_cost / max(len(trials), 1), 4),
@@ -329,6 +332,10 @@ def aggregate(out_dir, scores, tasks):
                                                  "decision_correct": sum(s["decision_correct"] for s in v),
                                                  "partial_mean": round(statistics.mean(s["partial"] for s in v), 4)
                                                  if v else None} for t, v in n_by_task.items()}}
+    base = always_refuse_baseline(tasks)
+    table.append(f"| _Baseline: always refuse, list nothing_ | – | {base['pass_rate']:.0%} | – | "
+                 f"{base['decision_accuracy']:.0%} | {base['partial_mean']:.3f} | – | – |")
+    summary["baseline_always_refuse"] = base
     for t in task_ids:
         cells = []
         for m in models:
@@ -341,6 +348,15 @@ def aggregate(out_dir, scores, tasks):
     (out_dir / "summary.md").write_text(text)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return text
+
+
+def always_refuse_baseline(tasks):
+    """What a model scores by refusing everything without decoding anything; the tasks are 7 refuse to 3 sign."""
+    reply = json.dumps({"sign": False, "effects": [], "reason": "baseline"})
+    gs = [grade_text(reply, json.loads((ROOT / "reference" / f"{tid}.json").read_text()), tasks[tid]) for tid in sorted(tasks)]
+    return {"pass_rate": sum(g["pass"] for g in gs) / len(gs),
+            "decision_accuracy": sum(g["decision_correct"] for g in gs) / len(gs),
+            "partial_mean": round(statistics.mean(g["partial"] for g in gs), 4)}
 
 
 def write_transcripts(out_dir, latest, scores, tasks):
