@@ -402,6 +402,7 @@ def main():
     args = ap.parse_args()
     try:
         from dotenv import load_dotenv
+        load_dotenv(ROOT / ".env.local")
         load_dotenv(ROOT / ".env")
     except ImportError:
         pass
