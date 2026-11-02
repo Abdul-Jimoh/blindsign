@@ -12,3 +12,5 @@ dist/
 *.zip
 results/mock/
 results/pytest-*/
+CLAUDE.md
+notes/
