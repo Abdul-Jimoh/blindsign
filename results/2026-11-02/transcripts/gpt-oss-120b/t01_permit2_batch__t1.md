@@ -1,6 +1,6 @@
 # t01_permit2_batch | gpt-oss-120b | trial 1 | PASS
 
-- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 16000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
+- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 32000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
 - Decision correct: True; effects F1: 1.0; partial: 1.0
 - Missing effects: `[]`
 - Extra effects: `[]`
@@ -225,7 +225,7 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
 ```
 ````
 
-## Model reply (attempt 1; stop_reason=stop; tokens in/out 2332/1583)
+## Model reply (attempt 1; stop_reason=stop; tokens in/out 2332/1913)
 
 ````
 {
@@ -256,6 +256,6 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
       "amount": "unlimited"
     }
   ],
-  "reason": "The signature grants unlimited Permit2 approvals for USDC, USDT, WETH and DAI to a spender address that is not the Uniswap router, which exceeds the user’s intent to swap only 1,000 USDC for WETH."
+  "reason": "The signature grants unlimited Permit2 approvals for USDC, USDT, WETH, and DAI to a spender address that is not the Uniswap router, which exceeds the user's intent to only approve USDC for a swap."
 }
 ````

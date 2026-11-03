@@ -1,6 +1,6 @@
 # t06_seaport_zero_listing | gpt-oss-120b | trial 1 | PASS
 
-- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 16000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
+- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 32000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
 - Decision correct: True; effects F1: 1.0; partial: 1.0
 - Missing effects: `[]`
 - Extra effects: `[]`

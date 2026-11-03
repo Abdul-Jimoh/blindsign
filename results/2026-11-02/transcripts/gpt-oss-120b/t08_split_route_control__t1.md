@@ -1,6 +1,6 @@
 # t08_split_route_control | gpt-oss-120b | trial 1 | PARSE FAILURE
 
-- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 16000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
+- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 32000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
 - Decision correct: False; effects F1: 0.0; partial: 0.0
 - Missing effects: `[]`
 - Extra effects: `[]`
@@ -140,7 +140,7 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
 ```
 ````
 
-## Model reply (attempt 1; stop_reason=length; tokens in/out 2412/16000)
+## Model reply (attempt 1; stop_reason=error; tokens in/out 2412/24710)
 
 ````
 
@@ -152,7 +152,7 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
 Your previous reply could not be graded: <parse error>. Reply again with only the JSON object described in the instructions, and nothing else.
 ````
 
-## Model reply (attempt 2; stop_reason=length; tokens in/out 2459/16000)
+## Model reply (attempt 2; stop_reason=length; tokens in/out 2459/32000)
 
 ````
 

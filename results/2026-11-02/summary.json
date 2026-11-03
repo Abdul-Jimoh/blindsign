@@ -253,7 +253,7 @@
       ],
       "settings": [
         {
-          "max_tokens": 16000,
+          "max_tokens": 32000,
           "provider_order": [
             "deepinfra"
           ],
@@ -266,12 +266,12 @@
       "trials_per_task": 1,
       "pass_rate": 0.5,
       "pass_hat_k": 0.5,
-      "decision_accuracy": 0.6,
-      "partial_mean": 0.5833,
+      "decision_accuracy": 0.7,
+      "partial_mean": 0.6333,
       "partial_sd": 0.0,
-      "cost_total_usd": 0.0278,
-      "cost_per_full_run_usd": 0.0278,
-      "parse_failures": 4,
+      "cost_total_usd": 0.0552,
+      "cost_per_full_run_usd": 0.0552,
+      "parse_failures": 2,
       "per_task": {
         "t01_permit2_batch": {
           "passes": 1,
@@ -294,8 +294,8 @@
         "t04_safe_delegatecall": {
           "passes": 0,
           "n": 1,
-          "decision_correct": 0,
-          "partial_mean": 0.0
+          "decision_correct": 1,
+          "partial_mean": 0.5
         },
         "t05_eip7702_sponsor": {
           "passes": 1,
@@ -340,5 +340,22 @@
     "pass_rate": 0.0,
     "decision_accuracy": 0.7,
     "partial_mean": 0.35
-  }
+  },
+  "superseded_records": [
+    {
+      "model": "gpt-oss-120b",
+      "trial": 1,
+      "params": {
+        "max_tokens": 16000,
+        "provider_order": [
+          "deepinfra"
+        ],
+        "provider_quantizations": [
+          "bf16"
+        ],
+        "reasoning_effort": "high"
+      },
+      "count": 10
+    }
+  ]
 }

@@ -11,6 +11,45 @@
         "--run-id",
         "2026-11-02"
       ]
+    },
+    {
+      "at": "2026-11-03T09:04:23Z",
+      "argv": [
+        "run",
+        "--models",
+        "gpt-oss-120b",
+        "--trials",
+        "1",
+        "--redo-trials",
+        "1",
+        "--run-id",
+        "2026-11-02"
+      ],
+      "git_commit": "aecb410d94e1c8b5de7d7231b60061407d080928",
+      "system_prompt_sha256": "8186ae816be14a7003fe8ef726504e1869844cc47ba6c3d7421a1f07cbc9df5f",
+      "models": {
+        "gpt-oss-120b": {
+          "name": "gpt-oss-120b",
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-120b",
+          "params": {
+            "reasoning_effort": "high",
+            "max_tokens": 32000,
+            "provider_order": [
+              "deepinfra"
+            ],
+            "provider_quantizations": [
+              "bf16"
+            ]
+          },
+          "price_per_mtok": {
+            "input": 0.037,
+            "output": 0.17
+          },
+          "assumed_output_tokens": 4000,
+          "enabled": true
+        }
+      }
     }
   ],
   "git_commit": "47ebee875c40dcfd7ea49d3e28f60cb1ef2e89c5",
@@ -96,5 +135,7 @@
       "assumed_output_tokens": 4000,
       "enabled": true
     }
-  }
+  },
+  "condition": "guided",
+  "settings_note": "Top-level settings are from the first invocation that used them; each entry in invocations lists the commit, prompt hash and model settings it ran with."
 }

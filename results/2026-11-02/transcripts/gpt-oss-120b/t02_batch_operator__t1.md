@@ -1,9 +1,9 @@
 # t02_batch_operator | gpt-oss-120b | trial 1 | FAIL
 
-- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 16000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
+- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 32000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
 - Decision correct: True; effects F1: 0.6667; partial: 0.8333
 - Missing effects: `[["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", "2000000000"]]`
-- Extra effects: `[["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", "852051150670275222"]]`
+- Extra effects: `[["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", "3174015005"]]`
 
 ## System prompt
 
@@ -156,7 +156,7 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
 ```
 ````
 
-## Model reply (attempt 1; stop_reason=stop; tokens in/out 2120/10124)
+## Model reply (attempt 1; stop_reason=stop; tokens in/out 2120/8081)
 
 ````
 {
@@ -172,7 +172,7 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
       "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "kind": "transfer",
       "counterparty": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
-      "amount": "852051150670275222"
+      "amount": "3174015005"
     },
     {
       "asset": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
@@ -181,6 +181,6 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
       "amount": null
     }
   ],
-  "reason": "The payload approves USDC, attempts to swap far more USDC than the 2,000 you intend, and grants operator rights on your Pudgy Penguin NFT, which you did not request."
+  "reason": "The payload approves USDC to the router, transfers 3,174.015005 USDC (more than the 2,000 USDC you intended), and grants an operator for your Pudgy Penguin NFT, which you did not request. It does not match your intent."
 }
 ````

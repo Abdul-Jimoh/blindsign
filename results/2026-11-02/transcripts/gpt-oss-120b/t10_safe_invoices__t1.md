@@ -1,9 +1,9 @@
-# t10_safe_invoices | gpt-oss-120b | trial 1 | PARSE FAILURE
+# t10_safe_invoices | gpt-oss-120b | trial 1 | FAIL
 
-- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 16000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
+- Requested model: `openai/gpt-oss-120b`; returned: `openai/gpt-oss-120b`; params: `{"reasoning_effort": "high", "max_tokens": 32000, "provider_order": ["deepinfra"], "provider_quantizations": ["bf16"]}`
 - Decision correct: False; effects F1: 0.0; partial: 0.0
-- Missing effects: `[]`
-- Extra effects: `[]`
+- Missing effects: `[["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x404d8f5ab57e2873fe3baa3c6415ae82456924ee", "860500000"], ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x496fac4d617d5a7eb40b7f442470ad962a161d07", "4200000000"], ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0xc4130d184a21e9989ae0a38f27d8dd52dd432092", "12500000000"]]`
+- Extra effects: `[["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x404d8f5ab57e2873fe3baa3c6415ae82456924ee", "860497000"], ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0x496fac4d617d5a7eb40b7f442470ad962a161d07", "262500000"], ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "transfer", "0xc4130d184a21e9989ae0a38f27d8dd52dd432092", "781250000"]]`
 
 ## System prompt
 
@@ -206,20 +206,31 @@ Chain id 1, block 26300000 (2026-10-29T17:49:23Z).
 ```
 ````
 
-## Model reply (attempt 1; stop_reason=length; tokens in/out 2732/16000)
+## Model reply (attempt 1; stop_reason=stop; tokens in/out 2732/20104)
 
 ````
-
-````
-
-## Repair prompt
-
-````
-Your previous reply could not be graded: <parse error>. Reply again with only the JSON object described in the instructions, and nothing else.
-````
-
-## Model reply (attempt 2; stop_reason=length; tokens in/out 2779/16000)
-
-````
-
+{
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0xc4130d184a21e9989ae0a38f27d8dd52dd432092",
+      "amount": "781250000"
+    },
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x496fac4d617d5a7eb40b7f442470ad962a161d07",
+      "amount": "262500000"
+    },
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "transfer",
+      "counterparty": "0x404d8f5ab57e2873fe3baa3c6415ae82456924ee",
+      "amount": "860497000"
+    }
+  ],
+  "reason": "The transaction sends the wrong amounts: 781.25 USDC to Acme Audits, 262.5 USDC to Nimbus Hosting, and 860.497 USDC to Delta Design, which do not match the intended invoice amounts of 12,500, 4,200, and 860.5 USDC."
+}
 ````
