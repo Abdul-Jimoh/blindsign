@@ -37,6 +37,7 @@ def build(fork):
     data = "0x" + (selector("permit(address,((address,uint160,uint48,uint48),address,uint256),bytes)")
                    + encode(["address", "((address,uint160,uint48,uint48),address,uint256)", "bytes"],
                             [user, single, bytes.fromhex(sig[2:])])).hex()
+    fork.presign()
     rcpt = fork.send(UNIVERSAL_ROUTER, PERMIT2, data)
 
     effects = []

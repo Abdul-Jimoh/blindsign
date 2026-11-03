@@ -27,6 +27,7 @@ def build(fork):
     tx = safe_tx(writer, calldata("transfer(address,uint256)", sweeper, 0), operation=1)
     nonce = safe_nonce(fork, safe)
     typed = safe_typed(safe, tx, nonce)
+    fork.presign()
     master_before = fork.storage(safe, 0)
     rcpt = exec_safe_tx(fork, safe, tx, [USER, COSIGNER], submitter=COSIGNER.address)
     master_after = fork.storage(safe, 0)

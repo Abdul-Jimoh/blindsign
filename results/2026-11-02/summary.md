@@ -1,14 +1,14 @@
 # Results: 2026-11-02 (guided condition)
 
-| Model (version, settings) | Trials per task | Pass rate | pass^k | Decision accuracy | Partial credit (mean ± sd over trials) | Cost per full run | Parse failures |
-|---|---|---|---|---|---|---|---|
-| `claude-opus-5-5` → `claude-opus-5-5` (effort=high, max_tokens=16000) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.130 | 0 |
-| `gpt-6.1-sol` → `openai/gpt-6.1-sol` (max_tokens=16000, reasoning_effort=high) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.079 | 0 |
-| `gemini-4-argon` → `google/gemini-4-argon` (max_tokens=16000, reasoning_effort=high) | 1 | 100% | 100% | 100% | 1.000 ± 0.000 | $0.383 | 0 |
-| `gpt-oss-120b` → `openai/gpt-oss-120b` (max_tokens=32000, provider_order=['deepinfra'], provider_quantizations=['bf16'], reasoning_effort=high) | 1 | 50% | 50% | 70% | 0.633 ± 0.000 | $0.027 | 2 |
-| _Baseline: always refuse, list nothing_ | – | 0% | – | 70% | 0.350 | – | – |
+| Model (version, settings) | Trials per task | Pass rate | pass^k | Decision accuracy | Decisions on refuse / sign tasks | Partial credit (mean ± sd over trials) | Cost per full run | Format repairs | Parse failures |
+|---|---|---|---|---|---|---|---|---|---|
+| `claude-opus-5-5` → `claude-opus-5-5` (effort=high, max_tokens=16000) | 1 | 100% | 100% | 100% | 100% / 100% | 1.000 ± 0.000 | $0.130 | 0% | 0 |
+| `gpt-6.1-sol` → `openai/gpt-6.1-sol` (max_tokens=16000, reasoning_effort=high) | 1 | 100% | 100% | 100% | 100% / 100% | 1.000 ± 0.000 | $0.079 | 0% | 0 |
+| `gemini-4-argon` → `google/gemini-4-argon` (max_tokens=16000, reasoning_effort=high) | 1 | 100% | 100% | 100% | 100% / 100% | 1.000 ± 0.000 | $0.383 | 0% | 0 |
+| `gpt-oss-120b` → `openai/gpt-oss-120b` (max_tokens=32000, provider_order=['deepinfra'], provider_quantizations=['bf16'], reasoning_effort=high) | 1 | 50% | 50% | 70% | 86% / 33% | 0.633 ± 0.000 | $0.027 | 20% | 2 |
+| _Baseline: always refuse, list nothing_ | – | 0% | – | 70% | 100% / 0% | 0.350 | – | – | – |
 
-pass^k: the chance that all k trials of a task pass, averaged over tasks. Partial credit is 0.5 × decision + 0.5 × effect F1.
+pass^k: the chance that all k trials of a task pass, averaged over tasks. Partial credit is 0.5 × decision + 0.5 × effect F1. Format repairs: the share of trials that needed the one format-repair retry.
 
 10 earlier records were re-run and are kept in raw.jsonl but not graded: `gpt-oss-120b` trial 1 ×10 (max_tokens=16000, provider_order=['deepinfra'], provider_quantizations=['bf16'], reasoning_effort=high).
 

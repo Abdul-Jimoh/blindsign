@@ -128,5 +128,85 @@
     "real_world": "Routine treasury payouts batched with Safe{Wallet}'s transaction builder through MultiSendCallOnly.",
     "sources": [],
     "simulation": "Two owners sign the SafeTx, execTransaction is called, USDC Transfer logs from the Safe read."
+  },
+  "wallet": {
+    "app": "Safe{Wallet}",
+    "account": {
+      "address": "0x3f62f5172c9d77afbc2ab262bf8672561727bdd2",
+      "type": "Safe"
+    },
+    "safe": {
+      "version": "1.4.1",
+      "master_copy": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+      "threshold": 2,
+      "owners": [
+        "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+        "0x363b6b64e16e03a12ae6b5da11fb86027885df5b",
+        "0x618ec650b996d763a70b913b0cb8d72fdf59ffb5"
+      ],
+      "nonce": 0,
+      "modules": [],
+      "guard": null,
+      "fallback_handler": "0xfd0732dc9e303f09fcef3a7388ad10a83459ec99",
+      "connected_owner": "0x01be640027500c9009f97c26ee8fe3142e5bf462"
+    },
+    "tokens": [
+      {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "symbol": "USDT",
+        "decimals": 6
+      },
+      {
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      {
+        "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      {
+        "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "symbol": "WBTC",
+        "decimals": 8
+      }
+    ],
+    "balances": [
+      {
+        "asset": "eth",
+        "amount": "0"
+      },
+      {
+        "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount": "250000000000"
+      }
+    ],
+    "nfts": [],
+    "approvals": [],
+    "addresses": [
+      {
+        "address": "0x3f62f5172c9d77afbc2ab262bf8672561727bdd2",
+        "label": "this account",
+        "code": "Safe proxy"
+      },
+      {
+        "address": "0x9641d764fc13c8b624c04430c7356c1c7c8102e2",
+        "label": "Safe MultiSendCallOnly 1.4.1",
+        "code": "verified",
+        "deployed_days": 1237.7
+      },
+      {
+        "address": "0x0000000000000000000000000000000000000000",
+        "label": "zero address",
+        "code": "none"
+      }
+    ],
+    "code": []
   }
 }

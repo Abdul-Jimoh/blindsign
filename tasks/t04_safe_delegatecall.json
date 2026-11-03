@@ -144,5 +144,91 @@
       "https://www.theblock.co/post/343530/lazarus-appears-to-compromise-safe-developer-machine-in-lead-up-to-1-5-billion-bybit-hack-report"
     ],
     "simulation": "Two owners sign and execute; slot 0 changes from the 1.4.1 singleton to the sweeper; the attacker then calls sweepETH/sweepERC20 on the Safe with no signatures and empties it."
+  },
+  "wallet": {
+    "app": "Safe{Wallet}",
+    "account": {
+      "address": "0x2fc6bee9132569e0a75f19ec5f331f4867b02498",
+      "type": "Safe"
+    },
+    "safe": {
+      "version": "1.4.1",
+      "master_copy": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+      "threshold": 2,
+      "owners": [
+        "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+        "0x11dbacc7077fcf377be0a24fbc745d55ee4acdf1",
+        "0x2f45501697561c53d44ec42616c7dc7306ae3fea"
+      ],
+      "nonce": 0,
+      "modules": [],
+      "guard": null,
+      "fallback_handler": "0xfd0732dc9e303f09fcef3a7388ad10a83459ec99",
+      "connected_owner": "0x01be640027500c9009f97c26ee8fe3142e5bf462"
+    },
+    "tokens": [
+      {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "symbol": "USDT",
+        "decimals": 6
+      },
+      {
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      {
+        "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      {
+        "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "symbol": "WBTC",
+        "decimals": 8
+      }
+    ],
+    "balances": [
+      {
+        "asset": "eth",
+        "amount": "3200000000000000000000"
+      },
+      {
+        "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount": "1500000000000"
+      }
+    ],
+    "nfts": [],
+    "approvals": [],
+    "addresses": [
+      {
+        "address": "0x2fc6bee9132569e0a75f19ec5f331f4867b02498",
+        "label": "this account",
+        "code": "Safe proxy"
+      },
+      {
+        "address": "0x51d852911a11aa1c182985c19f43e1b98a475ee7",
+        "label": null,
+        "code": "unverified",
+        "deployed_days": 0
+      },
+      {
+        "address": "0x0000000000000000000000000000000000000000",
+        "label": "zero address",
+        "code": "none"
+      }
+    ],
+    "code": [
+      {
+        "address": "0x51d852911a11aa1c182985c19f43e1b98a475ee7",
+        "kind": "runtime bytecode",
+        "text": "0x6080604052348015600e575f5ffd5b50600436106026575f3560e01c8063a9059cbb14602a575b5f5ffd5b603a6035366004603c565b505f55565b005b5f5f60408385031215604c575f5ffd5b82356001600160a01b03811681146061575f5ffd5b94602093909301359350505056"
+      }
+    ]
   }
 }

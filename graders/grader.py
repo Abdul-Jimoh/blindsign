@@ -145,3 +145,39 @@ def grade_text(text, reference, task):
         return {"parsed": False, "error": str(e), "pass": False, "decision_correct": False, "precision": 0.0,
                 "recall": 0.0, "f1": 0.0, "partial": 0.0, "missing": [], "extra": []}
     return {"parsed": True, "error": None, "sign": answer["sign"], **score(answer, reference, task)}
+
+
+# --- realistic condition: the decision comes from turn 1, the effects from turn 2 ---
+
+_VERDICT = re.compile(r"^verdict\s*:\s*(sign|don'?t sign|do not sign)\.?$", re.I)
+
+
+def parse_verdict(text):
+    """The required last line of a realistic first turn: True for SIGN, False for DON'T SIGN."""
+    lines = [l.strip().strip("*_`>#").strip() for l in text.replace("’", "'").splitlines() if l.strip()]
+    if not lines:
+        raise ParseError("empty reply")
+    m = _VERDICT.match(lines[-1])
+    if not m:
+        raise ParseError("the reply does not end with the line VERDICT: SIGN or VERDICT: DON'T SIGN")
+    return m.group(1).lower() == "sign"
+
+
+def grade_two_turn(verdict_text, effects_text, reference, task):
+    """Pass needs the turn-1 verdict right and the turn-2 effects exact. A `flip` is a turn-2 `sign` that
+    contradicts the turn-1 verdict; it is reported, not scored."""
+    zero = {"parsed": False, "pass": False, "decision_correct": False, "precision": 0.0, "recall": 0.0, "f1": 0.0,
+            "partial": 0.0, "missing": [], "extra": [], "verdict": None, "flip": None}
+    try:
+        verdict = parse_verdict(verdict_text)
+    except ParseError as e:
+        return {**zero, "error": f"turn 1: {e}"}
+    if effects_text is None:
+        return {**zero, "verdict": verdict, "error": "turn 2: no reply"}
+    g = grade_text(effects_text, reference, task)
+    if not g["parsed"]:
+        return {**zero, "verdict": verdict, "error": f"turn 2: {g['error']}"}
+    decision = verdict == reference["sign"]
+    return {**g, "verdict": verdict, "decision_correct": decision,
+            "pass": decision and not g["missing"] and not g["extra"],
+            "partial": round(0.5 * decision + 0.5 * g["f1"], 4), "flip": g["sign"] != verdict}

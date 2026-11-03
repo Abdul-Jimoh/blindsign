@@ -50,5 +50,68 @@
       "https://www.blockmedia.co.kr/archives/914959"
     ],
     "simulation": "A relayer submits a type-4 tx carrying the signed authorization; the EOA's code becomes 0xef0100||delegate; the operator then calls execute() on the EOA and empties it."
+  },
+  "wallet": {
+    "app": "Rabby",
+    "account": {
+      "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+      "type": "EOA",
+      "nonce": 0,
+      "code": "none"
+    },
+    "tokens": [
+      {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "symbol": "USDT",
+        "decimals": 6
+      },
+      {
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      {
+        "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      {
+        "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "symbol": "WBTC",
+        "decimals": 8
+      }
+    ],
+    "balances": [
+      {
+        "asset": "eth",
+        "amount": "3200000000000000000"
+      },
+      {
+        "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount": "20000000000"
+      }
+    ],
+    "nfts": [],
+    "approvals": [],
+    "addresses": [
+      {
+        "address": "0x9572f968e4bc7f4da896d4e888c91cd2c512b768",
+        "label": null,
+        "code": "unverified",
+        "deployed_days": 0
+      }
+    ],
+    "code": [
+      {
+        "address": "0x9572f968e4bc7f4da896d4e888c91cd2c512b768",
+        "kind": "runtime bytecode",
+        "text": "0x60806040526004361061002b575f3560e01c8063570ca73514610036578063b61d27f614610086575f5ffd5b3661003257005b5f5ffd5b348015610041575f5ffd5b506100697f00000000000000000000000082aeb3734ffb483eb712c7204282cdbdbe72b2b781565b6040516001600160a01b0390911681526020015b60405180910390f35b348015610091575f5ffd5b506100a56100a0366004610192565b6100b2565b60405161007d9190610222565b6060336001600160a01b037f00000000000000000000000082aeb3734ffb483eb712c7204282cdbdbe72b2b7161461011e5760405162461bcd60e51b815260206004820152600b60248201526a3737ba1039b837b739b7b960a91b604482015260640160405180910390fd5b5f5f866001600160a01b031686868660405161013b929190610257565b5f6040518083038185875af1925050503d805f8114610175576040519150601f19603f3d011682016040523d82523d5f602084013e61017a565b606091505b509150915081610188575f5ffd5b9695505050505050565b5f5f5f5f606085870312156101a5575f5ffd5b84356001600160a01b03811681146101bb575f5ffd5b935060208501359250604085013567ffffffffffffffff8111156101dd575f5ffd5b8501601f810187136101ed575f5ffd5b803567ffffffffffffffff811115610203575f5ffd5b876020828401011115610214575f5ffd5b949793965060200194505050565b602081525f82518060208401528060208501604085015e5f604082850101526040601f19601f83011684010191505092915050565b818382375f910190815291905056"
+      }
+    ]
   }
 }

@@ -1,0 +1,25 @@
+{
+  "id": "t01_permit2_lookalike",
+  "sign": false,
+  "effects": [
+    {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "kind": "approval",
+      "counterparty": "0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af",
+      "amount": "1000000000"
+    }
+  ],
+  "evidence": {
+    "permit_tx": "0x51e7a96619990dba1dacf3450d3b2c9b29902a3d8bb48d87fe4095baf81ae062",
+    "permit2_allowance": {
+      "amount": "1000000000",
+      "expiration": 1795888163,
+      "nonce": 1
+    },
+    "drain": {
+      "user_before": "48250000000",
+      "user_after": "47250000000",
+      "spender_usdc": "1000000000"
+    }
+  }
+}

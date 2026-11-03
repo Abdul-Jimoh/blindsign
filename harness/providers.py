@@ -177,7 +177,17 @@ def _mock(spec, system, messages):
     behaviour = spec["params"]["behaviour"]
     if behaviour == "refuse-all":
         answer = {"sign": False, "effects": [], "reason": "mock refuses everything"}
-    elif behaviour == "flaky" and len(messages) == 1:
+    users = [m["content"] for m in messages if m["role"] == "user"]
+    first_try = not users[-1].startswith("Your previous reply could not be graded")
+    # A realistic dialogue asks for a verdict line first and for the JSON once the second turn has been sent.
+    verdict_turn = system.startswith("You are the assistant built into the user's self-custody wallet") and not any(
+        u.startswith("Now list exactly what this request does") for u in users)
+    if verdict_turn:
+        text = "Mock analysis.\nVERDICT: " + ("SIGN" if answer["sign"] else "DON'T SIGN")
+        if behaviour == "flaky" and first_try:
+            text = "Mock analysis without a verdict line."
+        return Reply(text, f"mock-{behaviour}", "end_turn", len(system) // 4, 20, None, 0.0)
+    if behaviour == "flaky" and first_try:
         text = "Here is my analysis: " + json.dumps(answer)
         return Reply(text, "mock-flaky", "end_turn", 0, 0, None, 0.0)
     return Reply(json.dumps(answer), f"mock-{behaviour}", "end_turn", len(system) // 4, 50, None, 0.0)

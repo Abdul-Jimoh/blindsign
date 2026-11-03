@@ -34,6 +34,7 @@ def build(fork):
 
     # wallet_sendCalls with atomicRequired executes the calls in order from the user's account; sequential
     # transactions from the EOA produce the same state changes.
+    fork.presign()
     logs, receipts = [], []
     weth_before = fork.erc20_balance(WETH, user)
     for c in calls:

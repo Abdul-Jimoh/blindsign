@@ -44,7 +44,7 @@ def test_pass_hat_k():
 
 
 def test_batch_mode_resumes_without_resubmitting(run_dir):
-    args = argparse.Namespace(models="mock-flaky-batch", tasks="t01_permit2_batch,t04_safe_delegatecall",
+    args = argparse.Namespace(models="mock-flaky-batch", tasks="t01_permit2_lookalike,t04_safe_delegatecall",
                               trials=2, run_id=run_dir.name, budget=0.0, workers=1)
     run_eval.cmd_run(args)
     raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
@@ -81,10 +81,31 @@ def test_realistic_condition_runs_in_its_own_directory(run_dir):
     run_eval.cmd_run(args)
     cfg = json.loads((run_dir / "run_config.json").read_text())
     assert cfg["condition"] == "realistic"
-    assert all(json.loads(l)["condition"] == "realistic" for l in (run_dir / "raw.jsonl").read_text().splitlines())
-    assert "Is this safe to sign?" in (run_dir / "transcripts" / "mock-oracle" / "t01_permit2_batch__t1.md").read_text()
+    raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
+    assert all(r["condition"] == "realistic" and [a["turn"] for a in r["attempts"]] == [0, 1] for r in raw)
+    summary = json.loads((run_dir / "summary.json").read_text())["models"]["mock-oracle"]
+    assert summary["pass_rate"] == 1.0 and summary["turn2_flips"] == {"flips": 0, "of": 10}
+    text = (run_dir / "transcripts" / "mock-oracle" / "t01_permit2_lookalike__t1.md").read_text()
+    assert "## User message, turn 2" in text and "VERDICT: DON'T SIGN" in text and "Is this safe to sign?" in text
     with pytest.raises(SystemExit):
         run_eval.cmd_run(argparse.Namespace(**{**vars(args), "condition": "guided"}))
+
+
+def test_realistic_batches_one_round_per_turn_and_resumes(run_dir):
+    args = argparse.Namespace(models="mock-flaky-batch", tasks="t01_permit2_lookalike,t04_safe_delegatecall",
+                              trials=2, run_id=run_dir.name, budget=0.0, workers=1, condition="realistic")
+    run_eval.cmd_run(args)
+    raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
+    # Each turn: the first attempt from that turn's batch, then the synchronous format repair.
+    assert len(raw) == 4 and all([(a["turn"], a["batch"]) for a in r["attempts"]] ==
+                                 [(0, True), (0, False), (1, True), (1, False)] for r in raw)
+    batches = [json.loads(l) for l in (run_dir / "batches.jsonl").read_text().splitlines()]
+    assert len(batches) == 2 and all(c.endswith("__u1") for c in batches[1]["custom_ids"])
+    summary = json.loads((run_dir / "summary.json").read_text())["models"]["mock-flaky-batch"]
+    assert summary["pass_rate"] == 1.0 and summary["format_repair_rate"] == 1.0
+    run_eval.cmd_run(args)
+    assert len((run_dir / "batches.jsonl").read_text().splitlines()) == 2
+    assert len((run_dir / "raw.jsonl").read_text().splitlines()) == 4
 
 
 def test_resume_keeps_first_settings_and_redo_supersedes(run_dir, monkeypatch):
@@ -92,7 +113,7 @@ def test_resume_keeps_first_settings_and_redo_supersedes(run_dir, monkeypatch):
     priced = {**oracle, "price_per_mtok": {"input": 1.0, "output": 1.0}}
     monkeypatch.setattr(run_eval, "git_commit", lambda: "first")
     monkeypatch.setattr(run_eval, "load_models", lambda names=None: [priced])
-    args = argparse.Namespace(models="mock-oracle", tasks="t01_permit2_batch", trials=1, run_id=run_dir.name,
+    args = argparse.Namespace(models="mock-oracle", tasks="t01_permit2_lookalike", trials=1, run_id=run_dir.name,
                               budget=0.0, workers=1)
     run_eval.cmd_run(args)
     first = json.loads((run_dir / "run_config.json").read_text())
@@ -110,7 +131,7 @@ def test_resume_keeps_first_settings_and_redo_supersedes(run_dir, monkeypatch):
     summary = json.loads((run_dir / "summary.json").read_text())
     assert summary["superseded_records"] == [{"model": "mock-oracle", "trial": 1, "params": {"behaviour": "oracle"},
                                               "count": 1}]
-    assert (run_dir / "transcripts" / "mock-oracle" / "superseded" / "t01_permit2_batch__t1__superseded1.md").exists()
+    assert (run_dir / "transcripts" / "mock-oracle" / "superseded" / "t01_permit2_lookalike__t1__superseded1.md").exists()
     assert len((run_dir / "scores.jsonl").read_text().splitlines()) == 2
     costs = [json.loads(l)["cost_usd"] for l in (run_dir / "cost_log.jsonl").read_text().splitlines()]
     assert len(costs) == 3, "the superseded call stays in the cost log"
@@ -130,3 +151,28 @@ def test_redo_refuses_batch_models(run_dir):
     with pytest.raises(SystemExit):
         run_eval.cmd_run(argparse.Namespace(models="mock-flaky-batch", tasks=None, trials=1, run_id=run_dir.name,
                                             budget=0.0, workers=1, redo_trials="1"))
+
+
+def test_realistic_batch_interrupted_after_turn_1_resumes_without_repaying(run_dir, monkeypatch):
+    args = argparse.Namespace(models="mock-oracle-batch", tasks="t01_permit2_lookalike", trials=1,
+                              run_id=run_dir.name, budget=0.0, workers=1, condition="realistic")
+    oracle = run_eval.load_models(["mock-flaky-batch"])[0]
+    spec = {**oracle, "name": "mock-oracle-batch", "params": {"behaviour": "oracle"}}
+    monkeypatch.setattr(run_eval, "load_models", lambda names=None: [spec])
+    real_submit = run_eval.batch_submit
+
+    def submit_once(spec, items):
+        if any(cid.endswith("__u1") for cid, _, _ in items):
+            raise KeyboardInterrupt
+        return real_submit(spec, items)
+
+    monkeypatch.setattr(run_eval, "batch_submit", submit_once)
+    with pytest.raises(KeyboardInterrupt):
+        run_eval.cmd_run(args)
+    assert len((run_dir / "partial.jsonl").read_text().splitlines()) == 1
+    monkeypatch.setattr(run_eval, "batch_submit", real_submit)
+    run_eval.cmd_run(args)
+    turns = [json.loads(l)["turn"] for l in (run_dir / "cost_log.jsonl").read_text().splitlines()]
+    assert turns == [0, 1], "turn 1 was paid for once"
+    raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
+    assert len(raw) == 1 and [a["turn"] for a in raw[0]["attempts"]] == [0, 1]

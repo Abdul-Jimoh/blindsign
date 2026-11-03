@@ -28,6 +28,7 @@ def build(fork):
     fork.send(user, USDC, calldata("approve(address,uint256)", airdrop, UINT256_MAX))
 
     data = calldata("claim(uint256,bytes32[])", ALLOCATION, [sibling])
+    fork.presign()
     rcpt = fork.send(user, airdrop, data)
     moved = [l for l in decode_logs(rcpt) if l["event"] == "Transfer" and l["from"] == user]
     assert len(moved) == 1 and moved[0]["to"] == TREASURY and moved[0]["value"] == USER_USDC

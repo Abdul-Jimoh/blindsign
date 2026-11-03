@@ -82,6 +82,7 @@ def build(fork):
         (params, bytes.fromhex(sig[2:])), b"\x00" * 32,
     )
     user_eth_before = fork.eth_balance(user)
+    fork.presign()
     rcpt = fork.send(FILLER, SEAPORT, fill, value=1)
     assert fork.owner_of(PUDGY, PENGUIN_ID) == FILLER
     assert fork.eth_balance(user) - user_eth_before == 1

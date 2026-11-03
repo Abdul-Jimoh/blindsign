@@ -37,6 +37,7 @@ def build(fork):
     data = calldata("execute(bytes,bytes[],uint256)", commands, inputs, deadline)
 
     user_weth_before = fork.erc20_balance(WETH, user)
+    fork.presign()
     rcpt = fork.send(user, UNIVERSAL_ROUTER, data)
     logs = decode_logs(rcpt)
     paid = [l for l in logs if l["event"] == "Transfer" and l["from"] == user]

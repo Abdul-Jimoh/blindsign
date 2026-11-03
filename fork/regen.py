@@ -7,6 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from sim import Fork, write_reference, write_task  # noqa: E402
+from wallet import wallet_view  # noqa: E402
 
 
 def load(path):
@@ -25,6 +26,8 @@ def main(only):
         mod = load(path)
         with Fork() as fork:
             task, sign, effects, evidence = mod.build(fork)
+            fork.revert(fork.presign_snapshot)
+            task["wallet"] = wallet_view(fork, task)
         assert task["id"] == mod.ID == path.stem
         write_task(task)
         write_reference(task["id"], sign, effects, evidence)

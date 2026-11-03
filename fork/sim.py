@@ -134,6 +134,10 @@ class Fork:
     def snapshot(self):
         return self.rpc("evm_snapshot")
 
+    def presign(self):
+        """Mark the state just before the request is signed; regen renders the wallet view from it."""
+        self.presign_snapshot = self.snapshot()
+
     def revert(self, snap):
         self.rpc("evm_revert", [snap])
 

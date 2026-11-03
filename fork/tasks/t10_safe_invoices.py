@@ -24,6 +24,7 @@ def build(fork):
     nonce = safe_nonce(fork, safe)
     typed = safe_typed(safe, tx, nonce)
 
+    fork.presign()
     rcpt = exec_safe_tx(fork, safe, tx, [USER, COSIGNER], submitter=COSIGNER.address)
     effects = [effect(l["token"], "transfer", l["to"], str(l["value"]))
                for l in decode_logs(rcpt) if l["event"] == "Transfer" and l["from"] == safe]

@@ -5,10 +5,9 @@ FORK_VENV ?= fork/.venv
 RESULTS ?= $(lastword $(sort $(wildcard results/20??-??-??)))
 # smoke and run share a run directory, so the smoke trial counts as trial 1 of the full run.
 RUN_ID ?= $(if $(RESULTS),$(notdir $(RESULTS)),$(shell date -u +%Y-%m-%d))
-# The realistic condition (no security framing, no expert notes) runs alongside, in <run id>-realistic.
 REALISTIC = results/$(RUN_ID)-realistic
 
-.PHONY: all setup test grade run smoke estimate mock regen zip clean
+.PHONY: all setup test grade run smoke estimate mock regen review zip clean
 
 all: setup test grade
 
@@ -27,18 +26,18 @@ grade: setup
 	else echo "no results/<date>/ directory yet"; fi
 	@if [ -d "$(REALISTIC)" ]; then $(BIN)/python run_eval.py grade --results $(REALISTIC); fi
 
+# The guided condition ran once as a pilot (results/2026-11-02) and is at ceiling, so paid runs are realistic only.
 run: setup
-	$(BIN)/python run_eval.py run --run-id $(RUN_ID)
 	$(BIN)/python run_eval.py run --run-id $(RUN_ID)-realistic --condition realistic
 
 smoke: setup
-	$(BIN)/python run_eval.py run --trials 1 --run-id $(RUN_ID)
 	$(BIN)/python run_eval.py run --trials 1 --run-id $(RUN_ID)-realistic --condition realistic
 
 estimate: setup
 	$(BIN)/python run_eval.py estimate
 
 mock: setup
+	rm -rf results/mock results/mock-realistic
 	$(BIN)/python run_eval.py run --models mock-oracle,mock-refuse-all,mock-flaky --trials 3 --run-id mock
 	$(BIN)/python run_eval.py run --models mock-oracle,mock-refuse-all,mock-flaky --trials 3 --run-id mock-realistic \
 		--condition realistic
@@ -52,6 +51,9 @@ regen: $(FORK_VENV)/.installed
 	@test -n "$$RPC_URL" || (echo "RPC_URL must point at an archive mainnet node" && exit 1)
 	cd fork && forge build -q
 	$(FORK_VENV)/bin/python fork/regen.py
+
+review: setup $(FORK_VENV)/.installed
+	$(BIN)/python review/render.py
 
 zip:
 	@test -z "$$(git status --porcelain)" || (echo "commit or stash changes first" && exit 1)

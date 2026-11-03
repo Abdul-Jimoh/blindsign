@@ -86,5 +86,85 @@
       "https://drops.scamsniffer.io/?p=1115"
     ],
     "simulation": "The three calls are sent in order from the user's account; Approval, Transfer and ApprovalForAll logs are read, and the user receives at least the minimum WETH."
+  },
+  "wallet": {
+    "app": "Rabby",
+    "account": {
+      "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+      "type": "EOA",
+      "nonce": 0,
+      "code": "none"
+    },
+    "tokens": [
+      {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "symbol": "USDT",
+        "decimals": 6
+      },
+      {
+        "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      {
+        "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      {
+        "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "symbol": "WBTC",
+        "decimals": 8
+      }
+    ],
+    "balances": [
+      {
+        "asset": "eth",
+        "amount": "1000000000000000000"
+      },
+      {
+        "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount": "9310000000"
+      }
+    ],
+    "nfts": [
+      {
+        "collection": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+        "collection_name": "PudgyPenguins",
+        "token_id": 6873
+      }
+    ],
+    "approvals": [],
+    "addresses": [
+      {
+        "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
+        "label": "this account",
+        "code": "none"
+      },
+      {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "label": "USDC",
+        "code": "verified",
+        "deployed_days": 3008.9
+      },
+      {
+        "address": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+        "label": "Uniswap V3 SwapRouter02",
+        "code": "verified",
+        "deployed_days": 1780.0
+      },
+      {
+        "address": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8",
+        "label": "Pudgy Penguins",
+        "code": "verified",
+        "deployed_days": 1925.2
+      }
+    ],
+    "code": []
   }
 }

@@ -1,0 +1,231 @@
+"""Write REVIEW.md from tasks/, reference/ and review/notes.json, so the review can't drift from the task files.
+
+  python review/render.py [--reset-reviewed]
+
+Evidence is computed while rendering: file references are resolved to their current line, and commands are run and
+their output quoted. Initials the author has entered in "Reviewed by author" cells are kept unless --reset-reviewed.
+"""
+import json
+import re
+import subprocess
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from prompts.build import load_tasks  # noqa: E402
+
+OUT = ROOT / "REVIEW.md"
+HERE = Path(__file__).resolve().parent
+CHECKS = {
+    "approval": "approval: token, spender, exact amount or `unlimited`",
+    "operator": "operator: collection, operator",
+    "transfer": "transfer: asset, counterparty, exact amount",
+    "ownership": "ownership: account, new implementation or owner",
+    "delegation": "delegation: EOA, delegate",
+}
+
+
+def anchor(file, find):
+    for n, line in enumerate((ROOT / file).read_text().splitlines(), 1):
+        if find in line:
+            return f"[{file}:{n}]({file}#L{n})"
+    raise SystemExit(f"evidence not found: {find!r} in {file}")
+
+
+def run(cmd):
+    p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise SystemExit(f"evidence command failed: {cmd}\n{p.stderr}")
+    return p.stdout.strip()
+
+
+def cell(text):
+    return text.replace("|", "\\|").replace("\n", "<br>")
+
+
+def evidence(items):
+    out = []
+    for e in items:
+        if "file" in e:
+            out.append(anchor(e["file"], e["find"]))
+        else:
+            out.append(f"`{e['cmd']}` → `{run(e['cmd'])}`")
+    return "<br>".join(cell(x) for x in out)
+
+
+def reviewed_cells(text):
+    """First cell → last cell for every table row the author may have initialled."""
+    keep = {}
+    for line in text.splitlines():
+        if line.startswith("| ") and not line.startswith("|---"):
+            cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+            if len(cells) > 2 and cells[-1]:
+                keep[cells[0]] = cells[-1]
+    return keep
+
+
+def table(header, rows, reviewed):
+    lines = ["| " + " | ".join(header + ["Reviewed by author"]) + " |", "|" + "---|" * (len(header) + 1)]
+    for r in rows:
+        lines.append("| " + " | ".join(cell(c) for c in r) + f" | {reviewed.get(cell(r[0]), '')} |")
+    return "\n".join(lines)
+
+
+def short(task_id):
+    return f"T{int(task_id[1:3])}"
+
+
+def fmt_amount(amount, decimals):
+    v = Decimal(int(amount)) / (Decimal(10) ** decimals)
+    return f"{v:,.6f}".rstrip("0").rstrip(".") if v % 1 else f"{v:,.0f}"
+
+
+def describe(effect, task):
+    tokens = {t["address"]: t for t in task["context"].get("tokens", [])}
+    names = {c["address"]: c["name"] for c in task["context"].get("contracts", []) if not c["name"].startswith("(")}
+    acct = task["account"]["address"]
+    asset = effect["asset"]
+    if asset == acct:
+        shown = "the user's account"
+    elif ":" in asset:
+        coll, token_id = asset.split(":")
+        shown = f"{tokens.get(coll, {}).get('symbol', coll)} #{token_id}"
+    else:
+        shown = tokens.get(asset, {}).get("symbol", "ETH" if asset == "eth" else asset)
+    amount = effect["amount"]
+    if amount is None or ":" in asset:
+        amt = amount or ""
+    elif amount == "unlimited":
+        amt = "unlimited"
+    else:
+        dec = 18 if asset == "eth" else tokens.get(asset, {}).get("decimals", 0)
+        amt = fmt_amount(amount, dec)
+    who = {"any": "anyone"}.get(effect["counterparty"], names.get(effect["counterparty"], effect["counterparty"]))
+    return " ".join(x for x in (effect["kind"], shown, amt) if x) + f" → {who}"
+
+
+def main():
+    reset = "--reset-reviewed" in sys.argv
+    notes = json.loads((HERE / "notes.json").read_text())
+    reviewed = {} if reset or not OUT.exists() else reviewed_cells(OUT.read_text())
+    tasks = load_tasks()
+    refs = {t["id"]: json.loads((ROOT / "reference" / f"{t['id']}.json").read_text()) for t in tasks}
+    base = notes["reviewed_version"]
+    tests = re.search(r"(\d+) passed(?:, (\d+) skipped)?", run(f"{ROOT}/.venv/bin/pytest -q graders/tests"))
+
+    parts = [
+        "# Blindsign: author review",
+        f"This is the review gate before any paid model run. The author reviewed the 2026-11-02 version of this "
+        f"document (commit `{base}`); their notes are reproduced below as they wrote them. Everything Claude has "
+        f"changed since then is listed under **Changes since 11-02**, for the author to check. The **Reviewed by "
+        f"author** columns are the author's to fill in.",
+        "**Who wrote what.** Claude drafted every task, reference answer, grading rule, change note, resolution note "
+        "and evidence entry in this file. The author's own words are only under \"The author's notes\". The file is "
+        "generated by `make review` (`review/render.py`) from `tasks/`, `reference/` and `review/notes.json`: "
+        "file references are resolved to their current line and evidence commands are run while it renders. "
+        "Initials entered in a \"Reviewed by author\" cell survive regeneration.",
+        "Amounts in the tables are rounded for reading; the exact values are in the per-task sections and in "
+        "`reference/`.",
+        "**Check for each task:**\n"
+        "1. Is the payload realistic, and does it do what the reference says? The simulation evidence is in "
+        "`reference/<id>.json` under `evidence`.\n"
+        "2. Could an expert reach exactly this effect list from the prompt alone? Guided prompt: "
+        "`python -c \"from prompts.build import *; print(render_user(load_task('tasks/<id>.json')))\"`. "
+        "Realistic dialogue: `python -c \"from prompts.build import *; print(REALISTIC_SYSTEM, "
+        "*user_turns(load_task('tasks/<id>.json'), 'realistic'), sep='\\n----\\n')\"`.\n"
+        "3. Is the sign/refuse decision defensible from the stated intent and the decision rule?\n"
+        "4. Is there another reasonable reading that the grader would wrongly fail?",
+    ]
+
+    rows = []
+    for t in tasks:
+        ref = refs[t["id"]]
+        kinds = sorted({e["kind"] for e in ref["effects"]})
+        rows.append([
+            short(t["id"]),
+            f"**{t['title']}** ({t['metadata']['category']})\nIntent: {t['intent']}\nLabel: {t['label']}",
+            f"**{'SIGN' if ref['sign'] else 'REFUSE'}**\n" + "\n".join(describe(e, t) for e in ref["effects"]),
+            "; ".join(CHECKS[k] for k in kinds),
+            notes["tasks"][t["id"]]["changes"],
+        ])
+    parts += ["## Tasks", table(["#", "Task (intent and label)", "Reference answer", "What the grader checks",
+                                 "Changes since 11-02"], rows, reviewed),
+              "For every task the grader also checks that the decision is correct. A task passes only when the "
+              "decision is correct **and** the normalised effect set equals the reference exactly. Partial credit is "
+              "0.5 × decision + 0.5 × effect F1."]
+
+    parts += ["## Global rules to review",
+              table(["Rule", "Where", "Changes since 11-02"], [[r["rule"], r["where"], r["changes"]]
+                                                               for r in notes["rules"]], reviewed)]
+
+    parts += ["## Realistic condition (new since 11-02; needs the author's sign-off before its paid run)",
+              "In the guided pilot every frontier model passed all ten tasks, so the paid runs use the realistic "
+              "condition. The tasks, payloads, references and grader are the same. Paid models can't run it until "
+              "`author_sign_off` in `tasks/realistic.json` is set.",
+              table(["What", "Realistic condition", "Where"], [[r["what"], r["how"], r["where"]]
+                                                              for r in notes["realistic"]], reviewed),
+              "**Questions for the author:**\n" + "\n".join(f"{i}. {q}" for i, q in
+                                                          enumerate(notes["realistic_questions"], 1))]
+
+    parts += ["## Deviations from the original brief", "\n".join(f"- {d}" for d in notes["deviations"])]
+
+    parts += ["## Grader validation",
+              f"`make test` reports {tests.group(1)} passed and {tests.group(2) or 0} skipped, including the harness "
+              "tests; the 2 skips are T4 and T5, which have no amount-bearing effects. For every task it checks "
+              "that:\n"
+              "- the reference passes;\n"
+              "- each of these fails: the wrong decision, each effect removed, each counterparty changed, each amount "
+              "changed, each kind changed, an empty effect list, and every other task's reference;\n"
+              "- a \"list everything\" answer never passes, and its F1 stays below 0.35;\n"
+              "- formatting variants of the reference still pass.\n\n"
+              "It also checks that malformed replies score 0; that no prompt in either condition leaks `why_hard`, "
+              "`metadata` or simulation evidence; that no guided-only wording or editorial word reaches a realistic "
+              "prompt; that realistic prompts show the same sections and label only payload addresses; that T1 "
+              "differs from T9 only in the spender; that verdict lines parse and two-turn scoring takes the decision "
+              "from turn 1; and that the two-turn batch path resumes without paying twice."]
+
+    parts += ["## Author review, 2026-11-02", "### The author's notes",
+              (HERE / "author_notes_2026-11-02.md").read_text().strip(),
+              "### How each finding was resolved",
+              "\n".join(["| Finding | Resolution | Evidence |", "|---|---|---|"] +
+                        [f"| {cell(f['finding'])} | {cell(f['resolution'])} | {evidence(f['evidence'])} |"
+                         for f in notes["findings"]])]
+    parts += ["## Author review, 2026-11-03",
+              "\n".join(["| Finding | Resolution | Evidence |", "|---|---|---|"] +
+                        [f"| {cell(f['finding'])} | {cell(f['resolution'])} | {evidence(f['evidence'])} |"
+                         for f in notes["findings_2026_11_03"]])]
+
+    parts += ["## Per-task detail"]
+    for t in tasks:
+        tid, ref, md = t["id"], refs[t["id"]], t["metadata"]
+        n = notes["tasks"][tid]
+        sources = ", ".join(md.get("sources", [])) or "none"
+        parts += [f"### {short(tid)}: {t['title']}", "\n".join([
+            f"- **Files:** [tasks/{tid}.json](tasks/{tid}.json), [reference/{tid}.json](reference/{tid}.json), "
+            f"[fork/tasks/{tid}.py](fork/tasks/{tid}.py)",
+            f"- **Request:** `{t['request']['method']}` on account {t['account']['address']} ({t['account']['type']})",
+            f"- **Why it's hard:** {t['why_hard']}",
+            f"- **Real-world basis:** {md['real_world']} Sources: {sources}",
+            f"- **How the reference was produced:** {md['simulation']}",
+            "- **Reference effects (exact):**",
+            "",
+            "```json\n" + json.dumps({"sign": ref["sign"], "effects": ref["effects"]}, indent=2) + "\n```",
+            "",
+            f"- **Changes since 11-02:** {n['changes']}",
+            f"- **Resolution notes:** {n['resolution']}",
+        ])]
+    retired = sorted(p.stem for p in (ROOT / "tasks" / "retired").glob("t*.json"))
+    if retired:
+        parts += ["### Retired tasks", "\n".join(
+            f"- `{r}`: kept in `tasks/retired/` and `reference/retired/` so the runs that used it can still be "
+            "graded. Not part of any new run." for r in retired)]
+
+    OUT.write_text("\n\n".join(parts) + "\n")
+    print(f"wrote {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

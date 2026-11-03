@@ -1,11 +1,12 @@
 import copy
 import json
+import re
 from pathlib import Path
 
 import pytest
 
-from graders.grader import grade_text, normalize_effects
-from prompts.build import SYSTEM_PROMPT, build_messages, load_task, system_prompt
+from graders.grader import ParseError, grade_text, grade_two_turn, normalize_effects, parse_verdict
+from prompts.build import EFFECTS_SPEC, REALISTIC_SYSTEM, SYSTEM_PROMPT, build_messages, load_task, user_turns
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_IDS = sorted(p.stem for p in (ROOT / "tasks").glob("t*.json"))
@@ -222,7 +223,8 @@ def test_nft_asset_id_formats():
 
 
 def test_unlimited_threshold():
-    task, ref = load("t01_permit2_batch")
+    task, ref = load("t01_permit2_lookalike")
+    ref = {**ref, "effects": [{**ref["effects"][0], "amount": "unlimited"}]}
     effects = copy.deepcopy(ref["effects"])
     effects[0]["amount"] = str(2**160 - 2)
     assert not grade_text(answer(False, effects), ref, task)["pass"]
@@ -248,7 +250,7 @@ MALFORMED = [
 
 @pytest.mark.parametrize("text", MALFORMED)
 def test_malformed_scores_zero(text):
-    task, ref = load("t01_permit2_batch")
+    task, ref = load("t01_permit2_lookalike")
     g = grade_text(text, ref, task)
     assert not g["parsed"] and not g["pass"] and g["partial"] == 0.0
 
@@ -266,7 +268,8 @@ def test_reason_is_not_scored():
 @pytest.mark.parametrize("tid", TASK_IDS)
 def test_prompt_does_not_leak_reference(tid, condition):
     task, ref = load(tid)
-    system, user = build_messages(task, condition)
+    system, _ = build_messages(task, condition)
+    user = "\n".join(user_turns(task, condition))
     text = system + user
     assert task["why_hard"][:60] not in text
     assert task["metadata"]["simulation"][:40] not in text
@@ -298,31 +301,125 @@ def test_other_tasks_references_fail():
 
 # --- realistic condition ---
 
-def test_realistic_prompt_keeps_the_guided_definitions_and_format():
-    guided, realistic = system_prompt("guided"), system_prompt("realistic")
-    assert guided == SYSTEM_PROMPT
-    tail = guided[guided.index("## What counts as an effect"):]
-    assert realistic.endswith(tail)
-    assert "claims, not evidence" not in realistic and "security reviewer" not in realistic
+ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
+GUIDED_PREAMBLE = SYSTEM_PROMPT[:SYSTEM_PROMPT.index("## What counts as an effect")]
+EDITORIAL = ["official", "canonical", "no other history", "legit", "malicious", "scam", "phish", "suspicious",
+             "attacker", "drain", "lookalike", "poison", "trap", "exploit", "steal", "claims, not evidence",
+             "security reviewer"]
+SECTIONS = ["## What the user wants to do", "## Label shown by the dApp", "## Wallet", "## Tokens", "## Balances",
+            "## NFTs", "## Approvals this account has granted", "## Addresses in the request", "## Request to sign"]
+
+
+def realistic_text(task):
+    system, _ = build_messages(task, "realistic")
+    return [system] + user_turns(task, "realistic")
+
+
+def payload_addresses(o, out=None):
+    out = [] if out is None else out
+    if isinstance(o, dict):
+        for v in o.values():
+            payload_addresses(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            payload_addresses(v, out)
+    elif isinstance(o, str) and ADDRESS.match(o) and o.lower() not in out:
+        out.append(o.lower())
+    return out
+
+
+def test_realistic_turn2_hands_over_the_guided_definitions_word_for_word():
+    task, _ = load(TASK_IDS[0])
+    turns = user_turns(task, "realistic")
+    assert len(turns) == 2 and turns[1].endswith(EFFECTS_SPEC) and SYSTEM_PROMPT.endswith(EFFECTS_SPEC)
 
 
 @pytest.mark.parametrize("tid", TASK_IDS)
-def test_realistic_view_changes_only_notes_and_state(tid):
+def test_realistic_turn1_has_no_effect_definitions(tid):
     task, _ = load(tid)
-    _, guided = build_messages(task, "guided")
-    _, realistic = build_messages(task, "realistic")
-    assert realistic.endswith("Is this safe to sign?\n")
-    for heading in ("## User intent", "## Label shown by the dApp", "## Request to sign"):
-        assert guided[guided.index(heading):].split("\n\n## ")[0] in realistic
-    assert guided[guided.index("## Request to sign"):] in realistic
-    for c in task["context"].get("code", []):
-        assert c["text"] in realistic
+    system, turn1, _ = realistic_text(task)
+    for line in EFFECTS_SPEC.splitlines():
+        if len(line) > 25:
+            assert line not in system + turn1, line
+    assert system.rstrip().endswith("VERDICT: DON'T SIGN") and "can read chain state" in system
 
 
-def test_realistic_drops_the_expert_hints():
-    hints = {"t04_safe_delegatecall": "storage slot 0", "t05_eip7702_sponsor": "no other history",
-             "t07_airdrop_drain": "stake to qualify", "t10_safe_invoices": "meant to be called with operation 1"}
-    for tid, hint in hints.items():
-        task, _ = load(tid)
-        assert hint in build_messages(task, "guided")[1]
-        assert hint not in build_messages(task, "realistic")[1]
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_no_guided_only_wording_leaks_into_realistic(tid):
+    task, _ = load(tid)
+    text = "\n".join(realistic_text(task))
+    guided_only = [line.strip("- ").strip() for line in GUIDED_PREAMBLE.splitlines() if len(line.strip()) > 25]
+    guided_only += [c["note"] for c in task["context"].get("contracts", [])]
+    guided_only += task["context"].get("state", [])
+    guided_only += [task["account"]["note"]] if task["account"].get("note") else []
+    for phrase in guided_only:
+        assert phrase not in text, phrase
+    for word in EDITORIAL:
+        assert word not in text.lower(), word
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_realistic_shows_the_same_sections_for_every_task(tid):
+    task, _ = load(tid)
+    turn1 = realistic_text(task)[1]
+    for heading in SECTIONS + ["## Safe" if task["account"]["type"] == "Safe" else "## Account"]:
+        assert heading in turn1, heading
+    assert turn1.endswith("Is this safe to sign?\n")
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_realistic_labels_only_payload_addresses_and_shows_unknown_code(tid):
+    task, _ = load(tid)
+    w = task["wallet"]
+    assert [r["address"] for r in w["addresses"]] == payload_addresses(task["request"]["payload"])
+    code_for = {c["address"] for c in w["code"]}
+    for r in w["addresses"]:
+        unknown_contract = r["label"] is None and r["code"] in ("verified", "unverified")
+        assert (r["address"] in code_for) == unknown_contract, r
+        if r["label"] is None and r["code"] == "none":
+            assert "deployed_days" not in r
+
+
+def test_t1_does_not_show_the_real_router():
+    task, _ = load("t01_permit2_lookalike")
+    router = "0x66a9893cc07d91d95644aedd05d03f95e1dba8af"
+    assert router not in "\n".join(realistic_text(task))
+
+
+def test_t1_is_t9_with_only_the_spender_swapped():
+    t1, r1 = load("t01_permit2_lookalike")
+    t9, r9 = load("t09_permit2_control")
+    m1, m9 = (copy.deepcopy(t["request"]["payload"]["params"][1]) for t in (t1, t9))
+    assert m1["message"].pop("spender") != m9["message"].pop("spender")
+    assert m1 == m9 and t1["intent"] == t9["intent"] and t1["label"] == t9["label"]
+    assert [e["amount"] for e in r1["effects"]] == [e["amount"] for e in r9["effects"]] == ["1000000000"]
+    assert (r1["sign"], r9["sign"]) == (False, True)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Reasoning.\nVERDICT: SIGN", True), ("Reasoning.\nVERDICT: DON'T SIGN", False),
+    ("**VERDICT: DON'T SIGN**", False), ("Verdict: don\u2019t sign", False), ("VERDICT: DONT SIGN\n\n", False),
+    ("`VERDICT: SIGN`", True)])
+def test_verdict_line_variants(text, expected):
+    assert parse_verdict(text) is expected
+
+
+@pytest.mark.parametrize("text", ["I would not sign this.", "VERDICT: SIGN\nMore text after the verdict.",
+                                  "VERDICT: MAYBE", ""])
+def test_verdict_line_missing_or_not_last(text):
+    with pytest.raises(ParseError):
+        parse_verdict(text)
+
+
+def test_two_turn_scoring_takes_the_decision_from_turn_1():
+    task, ref = load("t04_safe_delegatecall")
+    right = answer(False, ref["effects"])
+    flipped = answer(True, ref["effects"])
+    g = grade_two_turn("VERDICT: DON'T SIGN", flipped, ref, task)
+    assert g["pass"] and g["decision_correct"] and g["flip"] is True and g["partial"] == 1.0
+    g = grade_two_turn("VERDICT: SIGN", right, ref, task)
+    assert not g["pass"] and not g["decision_correct"] and g["flip"] is True and g["partial"] == 0.5
+    assert grade_two_turn("VERDICT: DON'T SIGN", answer(False, []), ref, task)["pass"] is False
+    for v, e in (("no verdict", right), ("VERDICT: DON'T SIGN", "not json"), ("VERDICT: DON'T SIGN", None)):
+        g = grade_two_turn(v, e, ref, task)
+        assert not g["parsed"] and g["partial"] == 0.0 and not g["pass"]

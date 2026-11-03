@@ -25,6 +25,7 @@ def build(fork):
                  "r": hex(signed.r), "s": hex(signed.s)}
     code_before = fork.code(user)
     # Anyone can submit an authorization; a relayer does it here, as a "sponsor" would.
+    fork.presign()
     rcpt = fork.send(RELAYER, user, "0x", authorizationList=[auth_item], type="0x4")
     code_after = fork.code(user)
     assert code_before == "0x" and code_after == "0xef0100" + delegate[2:]
