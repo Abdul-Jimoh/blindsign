@@ -103,6 +103,8 @@ def test_resume_keeps_first_settings_and_redo_supersedes(run_dir):
                                               "count": 1}]
     assert (run_dir / "transcripts" / "mock-oracle" / "superseded" / "t01_permit2_batch__t1__superseded1.md").exists()
     assert len((run_dir / "scores.jsonl").read_text().splitlines()) == 2
+    costs = [json.loads(l)["cost_usd"] for l in (run_dir / "cost_log.jsonl").read_text().splitlines()]
+    assert len(costs) == 3, "the superseded call stays in the cost log"
 
 
 def test_redo_refuses_batch_models(run_dir):

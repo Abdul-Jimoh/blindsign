@@ -269,8 +269,8 @@
       "decision_accuracy": 0.7,
       "partial_mean": 0.6333,
       "partial_sd": 0.0,
-      "cost_total_usd": 0.0552,
-      "cost_per_full_run_usd": 0.0552,
+      "cost_total_usd": 0.0274,
+      "cost_per_full_run_usd": 0.0274,
       "parse_failures": 2,
       "per_task": {
         "t01_permit2_batch": {

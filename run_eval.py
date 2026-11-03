@@ -341,7 +341,9 @@ def aggregate(out_dir, scores, tasks, superseded=0, raw=(), latest=None):
         per_trial = [statistics.mean(s["partial"] for s in ms if s["trial"] == t) for t in trials]
         sd = statistics.stdev(per_trial) if len(per_trial) > 1 else 0.0
         mc = [c for c in costs if c["model"] == m]
-        total_cost = sum(c["cost_usd"] for c in mc)
+        # Cost of the graded records only; calls for superseded records still count in cost_log.jsonl and the cap.
+        total_cost = (sum(a.get("cost_usd", 0) for r in latest.values() if r["model"] == m for a in r["attempts"])
+                      if latest is not None else sum(c["cost_usd"] for c in mc))
         returned = sorted({c["returned_model"] for c in mc} | {s["returned_model"] for s in ms if s["returned_model"]})
         # Settings come from the graded records themselves, so a change between invocations shows up here.
         param_sets = sorted({json.dumps(s["params"], sort_keys=True) for s in ms})
