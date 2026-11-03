@@ -87,15 +87,24 @@ def test_realistic_condition_runs_in_its_own_directory(run_dir):
         run_eval.cmd_run(argparse.Namespace(**{**vars(args), "condition": "guided"}))
 
 
-def test_resume_keeps_first_settings_and_redo_supersedes(run_dir):
+def test_resume_keeps_first_settings_and_redo_supersedes(run_dir, monkeypatch):
+    oracle = next(m for m in run_eval.load_models(["mock-oracle"]))
+    priced = {**oracle, "price_per_mtok": {"input": 1.0, "output": 1.0}}
+    monkeypatch.setattr(run_eval, "git_commit", lambda: "first")
+    monkeypatch.setattr(run_eval, "load_models", lambda names=None: [priced])
     args = argparse.Namespace(models="mock-oracle", tasks="t01_permit2_batch", trials=1, run_id=run_dir.name,
                               budget=0.0, workers=1)
     run_eval.cmd_run(args)
     first = json.loads((run_dir / "run_config.json").read_text())
+    monkeypatch.setattr(run_eval, "git_commit", lambda: "second")
+    changed = {**priced, "params": {**priced["params"], "max_tokens": 32000}}
+    monkeypatch.setattr(run_eval, "load_models", lambda names=None: [changed])
     run_eval.cmd_run(argparse.Namespace(**{**vars(args), "trials": 2, "redo_trials": "1"}))
     cfg = json.loads((run_dir / "run_config.json").read_text())
-    assert cfg["trials_per_task"] == first["trials_per_task"] == 1
-    assert len(cfg["invocations"]) == 2 and all("git_commit" in i and "models" in i for i in cfg["invocations"])
+    for key in ("git_commit", "system_prompt_sha256", "models", "trials_per_task"):
+        assert cfg[key] == first[key], key
+    assert [i["git_commit"] for i in cfg["invocations"]] == ["first", "second"]
+    assert cfg["invocations"][1]["models"]["mock-oracle"]["params"]["max_tokens"] == 32000
     raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
     assert sorted(r["trial"] for r in raw) == [1, 1, 2]
     summary = json.loads((run_dir / "summary.json").read_text())
@@ -105,6 +114,16 @@ def test_resume_keeps_first_settings_and_redo_supersedes(run_dir):
     assert len((run_dir / "scores.jsonl").read_text().splitlines()) == 2
     costs = [json.loads(l)["cost_usd"] for l in (run_dir / "cost_log.jsonl").read_text().splitlines()]
     assert len(costs) == 3, "the superseded call stays in the cost log"
+    per_run = json.loads((run_dir / "summary.json").read_text())["models"]["mock-oracle"]["cost_total_usd"]
+    assert costs[0] > 0 and per_run == pytest.approx(sum(costs[1:]), abs=1e-4), "only graded records are costed"
+
+
+def test_realistic_needs_sign_off_for_paid_models(run_dir, monkeypatch):
+    monkeypatch.setattr(run_eval, "REALISTIC_SIGN_OFF", None)
+    monkeypatch.setattr(run_eval, "call", lambda *a: pytest.fail("no call may be made"))
+    with pytest.raises(SystemExit, match="sign-off"):
+        run_eval.cmd_run(argparse.Namespace(models="claude-opus-5-5", tasks=None, trials=1, run_id=run_dir.name,
+                                            budget=7.0, workers=1, condition="realistic"))
 
 
 def test_redo_refuses_batch_models(run_dir):

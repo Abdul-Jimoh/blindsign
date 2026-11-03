@@ -20,7 +20,7 @@ from pathlib import Path
 
 from graders.grader import grade_text
 from harness.providers import batch_poll, batch_submit, call
-from prompts.build import CONDITIONS, SYSTEM_PROMPT, build_messages, load_tasks, system_prompt
+from prompts.build import CONDITIONS, REALISTIC_SIGN_OFF, SYSTEM_PROMPT, build_messages, load_tasks, system_prompt
 
 ROOT = Path(__file__).resolve().parent
 MODELS_FILE = ROOT / "models.json"
@@ -82,6 +82,15 @@ def read_jsonl(path):
 def git_commit():
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return None
+
+
+def git_dirty():
+    try:
+        out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True,
+                             text=True)
+        return bool(out.stdout.strip()) if out.returncode == 0 else None
     except OSError:
         return None
 
@@ -224,6 +233,12 @@ def cmd_run(args):
     # Run directories from before conditions existed hold the guided condition.
     if cfg.get("condition", "guided") != condition:
         sys.exit(f"{run_id} holds the {cfg.get('condition', 'guided')} condition; use another --run-id for {condition}")
+    if condition == "realistic" and not REALISTIC_SIGN_OFF and any(m["provider"] != "mock" for m in models):
+        sys.exit("the realistic condition has no author sign-off yet (tasks/realistic.json author_sign_off); "
+                 "paid models can't run it")
+    redo = {int(k) for k in getattr(args, "redo_trials", None).split(",")} if getattr(args, "redo_trials", None) else set()
+    if redo and any(uses_batch(m) for m in models):
+        sys.exit("--redo-trials works only for models that don't use batches")
     out_dir.mkdir(parents=True, exist_ok=True)
     sha = hashlib.sha256(system_prompt(condition).encode()).hexdigest()
     # Top-level settings record the first invocation and are never overwritten, so a resumed run with changed
@@ -236,12 +251,10 @@ def cmd_run(args):
     cfg["settings_note"] = ("Top-level settings are from the first invocation that used them; each entry in "
                             "invocations lists the commit, prompt hash and model settings it ran with.")
     cfg["invocations"].append({"at": now(), "argv": sys.argv[1:], "git_commit": git_commit(),
-                               "system_prompt_sha256": sha, "models": {m["name"]: m for m in models}})
+                               "git_dirty": git_dirty(), "system_prompt_sha256": sha, "trials_per_task": args.trials,
+                               "tasks": [t["id"] for t in tasks], "models": {m["name"]: m for m in models}})
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
 
-    redo = {int(k) for k in getattr(args, "redo_trials", None).split(",")} if getattr(args, "redo_trials", None) else set()
-    if redo and any(uses_batch(m) for m in models):
-        sys.exit("--redo-trials works only for models that don't use batches")
     done = {(r["model"], r["task"], r["trial"]) for r in read_jsonl(out_dir / "raw.jsonl") if r["complete"]}
     # A redone trial is appended; grading keeps the latest record and the summary counts the superseded ones.
     jobs = [(m, t, k) for m in models for t in tasks for k in range(1, args.trials + 1)

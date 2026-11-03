@@ -1,5 +1,6 @@
 {
   "note": "Realistic condition: what a wallet would show for each task. Contract notes are reduced to verification status, and state lines that explain how a contract works or tell the story behind a fact are replaced by the bare fact. Tasks, payloads, references and the grader are the same as in the guided condition. Fields not listed here are shown as in tasks/<id>.json.",
+  "author_sign_off": null,
   "tasks": {
     "t01_permit2_batch": {
       "contract_notes": {

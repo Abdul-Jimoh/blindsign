@@ -76,10 +76,10 @@ To run the models yourself:
 ```sh
 cp .env.example .env    # set ANTHROPIC_API_KEY and OPENROUTER_API_KEY
 make estimate           # projected cost per model, from logged calls when they exist
-make run                # every model enabled in models.json, 5 trials x 10 tasks
+make run                # every model enabled in models.json, 5 trials x 10 tasks, guided then realistic
 ```
 
-- **Resuming.** `make run` writes to `results/<date>/` and can be resumed: finished trials are skipped. Claude models run through Anthropic Message Batches at half price, and an interrupted run picks up the same batch instead of resubmitting it.
+- **Resuming.** `make run` writes to `results/<date>/` (guided) and `results/<date>-realistic/` and can be resumed: finished trials are skipped. Claude models run through Anthropic Message Batches at half price, and an interrupted run picks up the same batch instead of resubmitting it.
 - **Budget guard.** The guard sums `cost_log.jsonl` across every run and stops at $7. A run won't start if its projected cost would pass the cap.
 - **Runtime and cost.** _To be filled in from the real run._
 
@@ -88,7 +88,7 @@ Other targets:
 | Command | What it does | Time |
 |---|---|---|
 | `make test` | Grader and harness test suite | ~1 s, after setup |
-| `make smoke` | One trial per task and model, written to the same run directory as `make run`, so it counts as trial 1 | minutes |
+| `make smoke` | One trial per task and model in each condition (guided, then realistic), written to the same run directories as `make run`, so it counts as trial 1 | minutes |
 | `make mock` | The whole pipeline with offline mock models, at no cost | a few seconds |
 | `RPC_URL=<archive rpc> make regen` | Rebuild every task and reference from a fresh fork, then `git diff` should be empty | ~1 min |
 | `make zip` | Package the submission into `dist/blindsign.zip` | seconds |
@@ -122,7 +122,7 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 
 **Format failures.** Prose outside the JSON, a missing key or an unknown effect kind gets one format-repair retry. If the reply still fails, the trial scores 0.
 
-**Tests.** `make test` runs 130 tests (2 skipped, because T4 and T5 have no amounts to perturb). For every task they check that:
+**Tests.** `make test` runs 156 tests (2 skipped, because T4 and T5 have no amounts to perturb). For every task they check that:
 - the reference answer passes;
 - each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, an empty effect list, and every other task's reference;
 - a "list every possible effect" answer never passes, and its F1 stays below 0.35;

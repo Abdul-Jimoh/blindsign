@@ -51,7 +51,7 @@ For every task the grader also checks that the decision is correct. A task passe
 
 ## Grader validation
 
-`make test` reports 130 passed and 2 skipped, including the harness tests; the 2 skips are T4 and T5, which have no amount-bearing effects. For every task it checks that:
+`make test` reports 156 passed and 2 skipped, including the harness tests; the 2 skips are T4 and T5, which have no amount-bearing effects. For every task it checks that:
 - the reference passes;
 - each of these fails: the wrong decision, each effect removed, each counterparty changed, each amount changed, each kind changed, an empty effect list, and every other task's reference;
 - a "list everything" answer never passes, and its F1 stays below 0.35;
@@ -139,7 +139,7 @@ Claude checked each finding against the repository and resolved it as shown.
 
 ## Realistic condition (added 2026-11-02; needs the author's sign-off before its paid run)
 
-In the test pass, every frontier model passed all 10 tasks. Every prompt so far is the **guided** condition, which is the best case. The **realistic** condition asks the same questions the way a wallet user would. The tasks, payloads, references, grader and output format are unchanged, so both conditions are scored the same way. Run it with `--condition realistic`. Its results go to `results/<run id>-realistic/`.
+In the test pass, every frontier model passed all 10 tasks. Every prompt so far is the **guided** condition, which is the best case. The **realistic** condition asks the same questions the way a wallet user would. The tasks, payloads, references, grader and output format are unchanged, so both conditions are scored the same way. Run it with `--condition realistic`. Its results go to `results/<run id>-realistic/`. Paid models can't run it until `author_sign_off` in `tasks/realistic.json` is set to the date of the author's sign-off.
 
 | What changes | Guided | Realistic | Reviewed by author |
 |---|---|---|---|

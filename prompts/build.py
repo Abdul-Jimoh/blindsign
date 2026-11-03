@@ -5,7 +5,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT = (ROOT / "prompts" / "system.md").read_text()
 CONDITIONS = ("guided", "realistic")
-REALISTIC = json.loads((ROOT / "tasks" / "realistic.json").read_text())["tasks"]
+_REALISTIC_FILE = json.loads((ROOT / "tasks" / "realistic.json").read_text())
+REALISTIC = _REALISTIC_FILE["tasks"]
+# Set to the sign-off date once the author has reviewed the realistic condition in REVIEW.md; paid runs need it.
+REALISTIC_SIGN_OFF = _REALISTIC_FILE.get("author_sign_off")
 
 # Only these task fields reach the model. `why_hard` and `metadata` describe the
 # trap, so rendering them would leak the answer.
