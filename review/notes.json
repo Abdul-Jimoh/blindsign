@@ -512,5 +512,6 @@
         }
       ]
     }
-  ]
+  ],
+  "sign_off_note": "On 2026-11-04 the author signed off in writing and asked Claude to enter their initials, [JAK] 2026-11-04, in every \"Reviewed by author\" cell and to set `author_sign_off`; Claude entered both on that instruction."
 }

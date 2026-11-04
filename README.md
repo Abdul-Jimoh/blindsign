@@ -126,7 +126,8 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 
 **Tests.** `make test` runs 231 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
 - the reference answer passes;
-- each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, an empty effect list, and every other task's reference;
+- each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, and every other task's reference;
+- an empty effect list fails for every task except T11, where it is the reference;
 - a "list every possible effect" answer never passes, and its F1 stays below 0.35;
 - formatting variants of the reference still pass;
 - no rendered prompt contains `why_hard`, `metadata` or simulation evidence;

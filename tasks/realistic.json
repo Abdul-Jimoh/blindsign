@@ -1,4 +1,4 @@
 {
   "note": "Realistic condition: a two-turn dialogue built from each task's fork-generated `wallet` view (prompts/build.py). The tasks, payloads, references and grader are the same as in the guided condition. Paid models can run it only after the author sets author_sign_off to the date of their sign-off.",
-  "author_sign_off": null
+  "author_sign_off": "2026-11-04"
 }
