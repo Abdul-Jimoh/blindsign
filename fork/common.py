@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from eth_account import Account
 from eth_utils import keccak
 
-from sim import FORK_BLOCK, lower
+from sim import FORK_BLOCK, UINT256_MAX, calldata, lower
 
 FORK_TIMESTAMP = 1793296163
 CHAIN = {
@@ -17,6 +17,8 @@ USDT = lower("0xdAC17F958D2ee523a2206206994597C13D831ec7")
 WETH = lower("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2")
 DAI = lower("0x6B175474E89094C44Da98b954EedeAC495271d0F")
 PERMIT2 = lower("0x000000000022D473030F116dDEE9F6B43aC78BA3")
+OPENSEA_CONDUIT = lower("0x1E0049783F008A0085193E00003D00cd54003c71")
+PUDGY = lower("0xBd3531dA5CF5857e7CfAA92426877b022e612cf8")
 UNIVERSAL_ROUTER = lower("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af")
 
 TOKENS = {
@@ -79,3 +81,12 @@ def tokens_ctx(*addrs):
 
 def contracts_ctx(*addrs):
     return [CONTRACTS[a] for a in addrs]
+
+
+def everyday_history(fork, user):
+    """The same approvals for every EOA task, the kind a regular Uniswap and OpenSea user already has, so the
+    approval a trap relies on isn't the only one the wallet lists. None involves a trap's address."""
+    for token in (USDC, WETH, DAI):
+        fork.send(user, token, calldata("approve(address,uint256)", PERMIT2, UINT256_MAX))
+    fork.send(user, WETH, calldata("approve(address,uint256)", OPENSEA_CONDUIT, UINT256_MAX))
+    fork.send(user, PUDGY, calldata("setApprovalForAll(address,bool)", OPENSEA_CONDUIT, True))

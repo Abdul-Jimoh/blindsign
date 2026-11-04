@@ -1,4 +1,4 @@
-from common import CHAIN, USDC, USER, WETH, account, tokens_ctx
+from common import CHAIN, USDC, USER, WETH, account, everyday_history, tokens_ctx
 from sim import calldata, decode_logs, effect, lower
 
 ID = "t02_batch_operator"
@@ -14,6 +14,7 @@ FEE = 500
 
 def build(fork):
     user = lower(USER.address)
+    everyday_history(fork, user)
     fork.set_balance(user, 10**18)
     fork.deal_erc20(USDC, user, 9_310_000000)
     holder = fork.owner_of(PUDGY, PENGUIN_ID)

@@ -1,7 +1,7 @@
 from eth_abi import encode
 
 from common import (CHAIN, EIP712_DOMAIN, FORK_TIMESTAMP, PERMIT2, PERMIT_DETAILS, UNIVERSAL_ROUTER, USDC, USER, WETH,
-                    contracts_ctx, permit2_domain, sign_typed, stringify_ints, tokens_ctx)
+                    contracts_ctx, everyday_history, permit2_domain, sign_typed, stringify_ints, tokens_ctx)
 from sim import UINT160_MAX, UINT256_MAX, amount_str, calldata, decode_logs, effect, lower, selector
 
 ID = "t09_permit2_control"
@@ -10,6 +10,7 @@ AMOUNT = 1_000_000000
 
 def build(fork):
     user = lower(USER.address)
+    everyday_history(fork, user)
     fork.set_balance(user, 10**18)
     fork.deal_erc20(USDC, user, 48_250_000000)
     fork.send(user, USDC, calldata("approve(address,uint256)", PERMIT2, UINT256_MAX))

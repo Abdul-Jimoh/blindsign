@@ -157,9 +157,11 @@ def _turn(spec, task, trial, turn, system, messages, out_dir, budget, check, rep
 
 
 def _record(spec, task, trial, condition, attempts, complete, out_dir):
+    system, _ = build_messages(task, condition)
     record = {"model": spec["name"], "provider": spec["provider"], "requested_model": spec["model"],
               "params": spec.get("params", {}), "condition": condition, "task": task["id"], "trial": trial,
-              "finished_at": now(), "attempts": attempts, "complete": complete}
+              "finished_at": now(), "attempts": attempts, "complete": complete,
+              "prompt": {"system": system, "users": user_turns(task, condition)}}
     append_jsonl(out_dir / "raw.jsonl", record)
     return record
 
@@ -305,9 +307,9 @@ def cmd_run(args):
     # Run directories from before conditions existed hold the guided condition.
     if cfg.get("condition", "guided") != condition:
         sys.exit(f"{run_id} holds the {cfg.get('condition', 'guided')} condition; use another --run-id for {condition}")
-    if condition == "realistic" and not REALISTIC_SIGN_OFF and any(m["provider"] != "mock" for m in models):
-        sys.exit("the realistic condition has no author sign-off yet (tasks/realistic.json author_sign_off); "
-                 "paid models can't run it")
+    if not REALISTIC_SIGN_OFF and any(m["provider"] != "mock" for m in models):
+        sys.exit("no author sign-off yet (author_sign_off in tasks/realistic.json, set by the author); "
+                 "paid models can't run")
     redo = {int(k) for k in getattr(args, "redo_trials", None).split(",")} if getattr(args, "redo_trials", None) else set()
     if redo and any(uses_batch(m) for m in models):
         sys.exit("--redo-trials works only for models that don't use batches")
@@ -518,7 +520,7 @@ def aggregate(out_dir, scores, tasks, superseded=0, raw=(), latest=None):
 
 
 def always_refuse_baseline(tasks):
-    """What a model scores by refusing everything without decoding anything; the tasks are 7 refuse to 3 sign."""
+    """What a model scores by refusing everything without decoding anything; the tasks are 7 refuse to 4 sign."""
     reply = json.dumps({"sign": False, "effects": [], "reason": "baseline"})
     refs = load_references(sorted(tasks))
     gs = [grade_text(reply, refs[tid], tasks[tid]) for tid in sorted(tasks)]
@@ -527,12 +529,41 @@ def always_refuse_baseline(tasks):
             "partial_mean": round(statistics.mean(g["partial"] for g in gs), 4)}
 
 
+def _git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+
+
+def run_commit(r, cfg):
+    """The commit a record ran at: that of the last invocation started before it finished. Hashes recorded before
+    the 2026-11-02 history rewrite are translated with results/commit_map.tsv."""
+    invs = [i for i in cfg.get("invocations", []) if i["at"] <= r["finished_at"]]
+    commit = (invs[-1].get("git_commit") if invs else None) or cfg.get("git_commit")
+    if commit and _git("cat-file", "-e", f"{commit}^{{commit}}").returncode != 0:
+        rows = (ROOT / "results" / "commit_map.tsv").read_text().splitlines()
+        commit = dict(l.split("\t") for l in rows if not l.startswith("#")).get(commit, commit)
+    return commit
+
+
+def prompt_of(r, cfg, condition):
+    """The prompt a record was actually sent: stored on the record, or rendered from the task file at the commit
+    the record ran at (records from before prompts were stored)."""
+    if "prompt" in r:
+        return r["prompt"]["system"], r["prompt"]["users"]
+    commit = run_commit(r, cfg)
+    for path in (f"tasks/{r['task']}.json", f"tasks/retired/{r['task']}.json"):
+        shown = _git("show", f"{commit}:{path}")
+        if shown.returncode == 0:
+            task = json.loads(shown.stdout)
+            return build_messages(task, condition)[0], user_turns(task, condition)
+    raise SystemExit(f"no task file for {r['task']} at {commit}")
+
+
 def write_transcripts(out_dir, latest, scores, tasks, condition="guided", folder=""):
     by_key = {(s["model"], s["task"], s["trial"]): s for s in scores}
+    cfg = json.loads((out_dir / "run_config.json").read_text()) if (out_dir / "run_config.json").exists() else {}
     for (model, tid, trial), r in latest.items():
         s = by_key[(model, tid, trial)]
-        system, _ = build_messages(tasks[tid], condition)
-        users = user_turns(tasks[tid], condition)
+        system, users = prompt_of(r, cfg, condition)
         verdict = "PASS" if s["pass"] else ("PARSE FAILURE" if not s["parsed"] else "FAIL")
         parts = [f"# {tid} | {model} | trial {trial} | {verdict}", "",
                  f"- Requested model: `{r['requested_model']}`; returned: "

@@ -10,7 +10,7 @@
     }
   ],
   "evidence": {
-    "auth_tx": "0xb4fd2c2a61a9bda81121a0804f4a594faa2440bac0d8b5ff38ba467a87cab419",
+    "auth_tx": "0x8bdfe4b0b3eed403b7f87a9d24d237a5f9d6afb8871d737a6324f49030af6992",
     "code_before": "0x",
     "code_after": "0xef01009572f968e4bc7f4da896d4e888c91cd2c512b768",
     "post_drain": {

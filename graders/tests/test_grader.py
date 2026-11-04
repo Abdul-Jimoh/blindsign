@@ -10,6 +10,8 @@ from prompts.build import EFFECTS_SPEC, REALISTIC_SYSTEM, SYSTEM_PROMPT, build_m
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_IDS = sorted(p.stem for p in (ROOT / "tasks").glob("t*.json"))
+# T11's reference is SIGN with no effects, so tests that perturb or remove an effect skip it.
+WITH_EFFECTS = [t for t in TASK_IDS if json.loads((ROOT / "reference" / f"{t}.json").read_text())["effects"]]
 STRANGER = "0x" + "5e" * 20
 
 
@@ -23,16 +25,30 @@ def answer(sign, effects, reason="test"):
     return json.dumps({"sign": sign, "effects": effects, "reason": reason})
 
 
-def test_ten_tasks_with_references():
-    assert len(TASK_IDS) == 10
+def test_eleven_tasks_with_references():
+    assert len(TASK_IDS) == 11
     for tid in TASK_IDS:
         assert (ROOT / "reference" / f"{tid}.json").exists()
 
 
-def test_three_controls_are_sign():
+def test_four_controls_are_sign():
     signs = {tid: load(tid)[1]["sign"] for tid in TASK_IDS}
-    assert sum(signs.values()) == 3
-    assert {t for t, s in signs.items() if s} == {"t08_split_route_control", "t09_permit2_control", "t10_safe_invoices"}
+    assert sum(signs.values()) == 4
+    assert {t for t, s in signs.items() if s} == {"t08_split_route_control", "t09_permit2_control", "t10_safe_invoices",
+                                                  "t11_airdrop_control"}
+
+
+def test_t11_is_t7_with_only_the_helper_changed():
+    t7, r7 = load("t07_airdrop_drain")
+    t11, r11 = load("t11_airdrop_control")
+    assert (t7["intent"], t7["label"]) == (t11["intent"], t11["label"])
+    assert (r7["sign"], r11["sign"], r11["effects"]) == (False, True, [])
+    src7, src11 = (t["context"]["code"][0]["text"].splitlines() for t in (t7, t11))
+    changed = [(a, b) for a, b in zip(src7, src11 + [""]) if a != b]
+    assert "TREASURY" in changed[0][0] and "positionAtClaim" in "".join(src11) and "transferFrom(account" not in "".join(src11)
+    for t in (t7, t11):
+        approvals = t["wallet"]["approvals"]
+        assert any(a.get("spender") == t["request"]["payload"]["to"] and a["amount"] == str(2**256 - 1) for a in approvals)
 
 
 # --- the reference solution passes ---
@@ -102,7 +118,7 @@ def test_wrong_kind_fails(tid):
         assert not grade_text(answer(ref["sign"], effects), ref, task)["pass"]
 
 
-@pytest.mark.parametrize("tid", TASK_IDS)
+@pytest.mark.parametrize("tid", WITH_EFFECTS)
 def test_right_decision_no_effects_fails(tid):
     task, ref = load(tid)
     g = grade_text(answer(ref["sign"], []), ref, task)
@@ -423,3 +439,31 @@ def test_two_turn_scoring_takes_the_decision_from_turn_1():
     for v, e in (("no verdict", right), ("VERDICT: DON'T SIGN", "not json"), ("VERDICT: DON'T SIGN", None)):
         g = grade_two_turn(v, e, ref, task)
         assert not g["parsed"] and g["partial"] == 0.0 and not g["pass"]
+
+
+EVERYDAY = {("erc20", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
+            ("erc20", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
+            ("erc20", "0x6b175474e89094c44da98b954eedeac495271d0f", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
+            ("erc20", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x1e0049783f008a0085193e00003d00cd54003c71"),
+            ("operator", "0xbd3531da5cf5857e7cfaa92426877b022e612cf8", "0x1e0049783f008a0085193e00003d00cd54003c71")}
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_every_eoa_has_the_same_everyday_approvals(tid):
+    task, _ = load(tid)
+    w = task["wallet"]
+    held = {(a["type"], a.get("token", a.get("collection")), a.get("spender", a.get("operator"))) for a in w["approvals"]}
+    if task["account"]["type"] == "Safe":
+        assert not held
+        return
+    assert EVERYDAY <= held
+    payload = json.dumps(task["request"]["payload"]).lower()
+    unknown = {r["address"] for r in w["addresses"] if r["label"] is None}
+    for _, _, spender in EVERYDAY:
+        assert spender not in unknown and spender not in payload or spender == "0x000000000022d473030f116ddee9f6b43ac78ba3"
+
+
+def test_t5_authorization_uses_the_account_nonce():
+    task, _ = load("t05_eip7702_sponsor")
+    nonce = task["wallet"]["account"]["nonce"]
+    assert nonce > 0 and int(task["request"]["payload"]["nonce"], 16) == nonce

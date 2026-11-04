@@ -167,14 +167,14 @@ def main():
               "`author_sign_off` in `tasks/realistic.json` is set.",
               table(["What", "Realistic condition", "Where"], [[r["what"], r["how"], r["where"]]
                                                               for r in notes["realistic"]], reviewed),
-              "**Questions for the author:**\n" + "\n".join(f"{i}. {q}" for i, q in
-                                                          enumerate(notes["realistic_questions"], 1))]
+              "**Decided by the author (2026-11-04):**\n" + "\n".join(f"{i}. {q}" for i, q in
+                                                                       enumerate(notes["realistic_decisions"], 1))]
 
     parts += ["## Deviations from the original brief", "\n".join(f"- {d}" for d in notes["deviations"])]
 
     parts += ["## Grader validation",
               f"`make test` reports {tests.group(1)} passed and {tests.group(2) or 0} skipped, including the harness "
-              "tests; the 2 skips are T4 and T5, which have no amount-bearing effects. For every task it checks "
+              "tests; the skips are T4, T5 and T11, which have no amount-bearing effects. For every task it checks "
               "that:\n"
               "- the reference passes;\n"
               "- each of these fails: the wrong decision, each effect removed, each counterparty changed, each amount "
@@ -197,6 +197,11 @@ def main():
               "\n".join(["| Finding | Resolution | Evidence |", "|---|---|---|"] +
                         [f"| {cell(f['finding'])} | {cell(f['resolution'])} | {evidence(f['evidence'])} |"
                          for f in notes["findings_2026_11_03"]])]
+
+    parts += ["## Author review, 2026-11-04",
+              "\n".join(["| Finding | Resolution | Evidence |", "|---|---|---|"] +
+                        [f"| {cell(f['finding'])} | {cell(f['resolution'])} | {evidence(f['evidence'])} |"
+                         for f in notes["findings_2026_11_04"]])]
 
     parts += ["## Per-task detail"]
     for t in tasks:

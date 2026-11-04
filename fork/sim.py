@@ -256,7 +256,8 @@ def checksum(addr):
     return to_checksum_address(addr)
 
 
-def artifact(name):
-    """(creation bytecode, runtime bytecode) from `forge build` output."""
-    art = json.loads((OUT / f"{name}.sol" / f"{name}.json").read_text())
+def artifact(name, source=None):
+    """(creation bytecode, runtime bytecode) from `forge build` output; `source` names the .sol file when it
+    differs from the contract name."""
+    art = json.loads((OUT / f"{source or name}.sol" / f"{name}.json").read_text())
     return art["bytecode"]["object"], art["deployedBytecode"]["object"]

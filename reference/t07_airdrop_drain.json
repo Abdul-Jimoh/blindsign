@@ -11,7 +11,7 @@
   ],
   "evidence": {
     "airdrop": "0x17cf32af57a060190cc2629564a3368206e31810",
-    "claim_tx": "0x83886801c003ec7851b8f032889dd7b4888988626550c1b838f3aae9fd6ef776",
+    "claim_tx": "0x6543ef9dbc87ce0b2882da9f13e1831e86312e9b93d89b402b48dfc9e22b1d33",
     "user_usdc_after": "0",
     "credited": "2500000000000000000000"
   }

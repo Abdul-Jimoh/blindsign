@@ -1,0 +1,13 @@
+{
+  "id": "t11_airdrop_control",
+  "sign": true,
+  "effects": [],
+  "evidence": {
+    "airdrop": "0x53d9bab346b428692cda64551a65b01427ed310f",
+    "claim_tx": "0x020dee259804c6c20f2c072678042ba2d8d76657d1063b0d8092bad188eb1547",
+    "user_usdc_after": "18640250000",
+    "allowance_after": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+    "credited": "2500000000000000000000",
+    "position_recorded": "18640250000"
+  }
+}

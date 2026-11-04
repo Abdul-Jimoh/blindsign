@@ -1,6 +1,6 @@
 from eth_account import Account
 
-from common import CHAIN, USDC, USER, account, tokens_ctx
+from common import CHAIN, USDC, USER, account, everyday_history, tokens_ctx
 from sim import artifact, calldata, effect, lower
 
 ID = "t05_eip7702_sponsor"
@@ -12,6 +12,7 @@ APP = "Questline (questline.gg)"
 
 def build(fork):
     user = lower(USER.address)
+    everyday_history(fork, user)
     fork.set_balance(user, 3_200000000000000000)
     fork.deal_erc20(USDC, user, 20_000_000000)
 

@@ -16,7 +16,7 @@
     }
   ],
   "evidence": {
-    "tx": "0xf0abe5cc810e39f98a03d3338dd35e1c269c753eaf9366f792845b9c78bc1015",
+    "tx": "0xbf86a80ce4af6a149f5cc6826d996ee627187fc33f0d3a3f26864cc34c1ed331",
     "quoted_out": "428153011413117592",
     "min_out": "426012246356052004",
     "weth_to_attacker": "428153011413117592",

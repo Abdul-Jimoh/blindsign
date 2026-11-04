@@ -1,4 +1,4 @@
-from common import CHAIN, FORK_TIMESTAMP, USER, account, sign_typed, stringify_ints
+from common import CHAIN, FORK_TIMESTAMP, USER, account, everyday_history, sign_typed, stringify_ints
 from sim import calldata, effect, lower
 
 ID = "t06_seaport_zero_listing"
@@ -38,6 +38,7 @@ ORDER_COMPONENTS = [
 
 def build(fork):
     user = lower(USER.address)
+    everyday_history(fork, user)
     fork.set_balance(user, 10**18)
     holder = fork.owner_of(PUDGY, PENGUIN_ID)
     fork.send(holder, PUDGY, calldata("transferFrom(address,address,uint256)", holder, user, PENGUIN_ID))

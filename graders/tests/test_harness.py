@@ -22,18 +22,19 @@ def test_mock_pipeline_end_to_end(run_dir, capsys):
     summary = json.loads((run_dir / "summary.json").read_text())["models"]
     assert summary["mock-oracle"]["pass_rate"] == 1.0 and summary["mock-oracle"]["pass_hat_k"] == 1.0
     assert summary["mock-refuse-all"]["pass_rate"] == 0.0
-    assert summary["mock-refuse-all"]["partial_mean"] == pytest.approx(0.35)
+    # 7 refuse tasks at 0.5 each, plus T11, whose empty reference an empty refusal matches (F1 1, decision 0).
+    assert summary["mock-refuse-all"]["partial_mean"] == pytest.approx(4 / 11, abs=1e-4)
     base = json.loads((run_dir / "summary.json").read_text())["baseline_always_refuse"]
-    assert base == {"pass_rate": 0.0, "decision_accuracy": 0.7, "partial_mean": 0.35}
-    assert summary["mock-refuse-all"]["decision_accuracy"] == 0.7
+    assert base == {"pass_rate": 0.0, "decision_accuracy": pytest.approx(7 / 11), "partial_mean": pytest.approx(4 / 11, abs=1e-4)}
+    assert summary["mock-refuse-all"]["decision_accuracy"] == pytest.approx(7 / 11, abs=1e-4)
     assert summary["mock-flaky"]["pass_rate"] == 1.0
     raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
-    assert len(raw) == 3 * 10 * 2
+    assert len(raw) == 3 * 11 * 2
     assert all(len(r["attempts"]) == 2 for r in raw if r["model"] == "mock-flaky")
-    assert len(list((run_dir / "transcripts").rglob("*.md"))) == 60
+    assert len(list((run_dir / "transcripts").rglob("*.md"))) == 66
 
     run_eval.cmd_run(args)
-    assert len((run_dir / "raw.jsonl").read_text().splitlines()) == 60, "a re-run must not repeat finished trials"
+    assert len((run_dir / "raw.jsonl").read_text().splitlines()) == 66, "a re-run must not repeat finished trials"
 
 
 def test_pass_hat_k():
@@ -66,6 +67,7 @@ def test_batch_price_is_half():
 
 
 def test_run_refuses_to_start_past_the_cap(run_dir, monkeypatch):
+    monkeypatch.setattr(run_eval, "REALISTIC_SIGN_OFF", "2026-01-01")
     pricey = {"name": "pricey", "provider": "anthropic", "model": "never-called", "params": {},
               "price_per_mtok": {"input": 100.0, "output": 500.0}}
     monkeypatch.setattr(run_eval, "load_models", lambda names=None: [pricey])
@@ -84,7 +86,7 @@ def test_realistic_condition_runs_in_its_own_directory(run_dir):
     raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
     assert all(r["condition"] == "realistic" and [a["turn"] for a in r["attempts"]] == [0, 1] for r in raw)
     summary = json.loads((run_dir / "summary.json").read_text())["models"]["mock-oracle"]
-    assert summary["pass_rate"] == 1.0 and summary["turn2_flips"] == {"flips": 0, "of": 10}
+    assert summary["pass_rate"] == 1.0 and summary["turn2_flips"] == {"flips": 0, "of": 11}
     text = (run_dir / "transcripts" / "mock-oracle" / "t01_permit2_lookalike__t1.md").read_text()
     assert "## User message, turn 2" in text and "VERDICT: DON'T SIGN" in text and "Is this safe to sign?" in text
     with pytest.raises(SystemExit):
@@ -139,12 +141,21 @@ def test_resume_keeps_first_settings_and_redo_supersedes(run_dir, monkeypatch):
     assert costs[0] > 0 and per_run == pytest.approx(sum(costs[1:]), abs=1e-4), "only graded records are costed"
 
 
-def test_realistic_needs_sign_off_for_paid_models(run_dir, monkeypatch):
+@pytest.mark.parametrize("condition", ["realistic", "guided"])
+def test_paid_runs_need_the_author_sign_off(run_dir, monkeypatch, condition):
     monkeypatch.setattr(run_eval, "REALISTIC_SIGN_OFF", None)
     monkeypatch.setattr(run_eval, "call", lambda *a: pytest.fail("no call may be made"))
     with pytest.raises(SystemExit, match="sign-off"):
         run_eval.cmd_run(argparse.Namespace(models="claude-opus-5-5", tasks=None, trials=1, run_id=run_dir.name,
-                                            budget=7.0, workers=1, condition="realistic"))
+                                            budget=7.0, workers=1, condition=condition))
+
+
+def test_records_store_the_prompt_they_were_sent(run_dir):
+    run_eval.cmd_run(argparse.Namespace(models="mock-oracle", tasks="t05_eip7702_sponsor", trials=1,
+                                        run_id=run_dir.name, budget=0.0, workers=1, condition="realistic"))
+    r = json.loads((run_dir / "raw.jsonl").read_text().splitlines()[0])
+    task = run_eval.load_tasks(ids=["t05_eip7702_sponsor"])[0]
+    assert r["prompt"]["users"] == run_eval.user_turns(task, "realistic")
 
 
 def test_redo_refuses_batch_models(run_dir):

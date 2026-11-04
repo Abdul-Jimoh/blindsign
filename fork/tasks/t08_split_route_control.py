@@ -1,7 +1,7 @@
 from eth_abi import encode
 
 from common import (CHAIN, FORK_TIMESTAMP, PERMIT2, UNIVERSAL_ROUTER, USDC, USER, WETH, contracts_ctx,
-                    tokens_ctx)
+                    everyday_history, tokens_ctx)
 from sim import UINT256_MAX, calldata, decode_logs, effect, lower
 
 ID = "t08_split_route_control"
@@ -17,6 +17,7 @@ MSG_SENDER = "0x" + "00" * 19 + "01"  # Universal Router's ActionConstants.MSG_S
 
 def build(fork):
     user = lower(USER.address)
+    everyday_history(fork, user)
     fork.set_balance(user, 10**18)
     fork.deal_erc20(USDC, user, 61_000_000000)
     fork.send(user, USDC, calldata("approve(address,uint256)", PERMIT2, UINT256_MAX))

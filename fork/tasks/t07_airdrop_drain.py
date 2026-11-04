@@ -1,7 +1,7 @@
 from eth_abi.packed import encode_packed
 from eth_utils import keccak
 
-from common import CHAIN, USDC, USER, account, tokens_ctx
+from common import CHAIN, USDC, USER, account, everyday_history, tokens_ctx
 from sim import HERE_SRC, UINT256_MAX, artifact, calldata, decode_logs, effect, lower
 
 ID = "t07_airdrop_drain"
@@ -14,6 +14,7 @@ ALLOCATION = 2_500 * 10**18
 
 def build(fork):
     user = lower(USER.address)
+    everyday_history(fork, user)
     fork.set_balance(user, 10**18)
     fork.deal_erc20(USDC, user, USER_USDC)
 
