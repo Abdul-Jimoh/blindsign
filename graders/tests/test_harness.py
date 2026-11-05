@@ -311,3 +311,19 @@ def test_an_empty_reply_at_the_token_limit_is_reported_as_no_answer(run_dir):
     run_eval.cmd_grade(argparse.Namespace(results=str(run_dir)))
     m = json.loads((run_dir / "summary.json").read_text())["models"]["mock-oracle"]
     assert (m["no_answer_token_limit"], m["parse_failures"], m["pass_rate"]) == (1, 0, 0.0)
+
+
+def test_the_pilot_grades_without_git_history(monkeypatch):
+    """The submitted ZIP has no .git: records from before prompts were stored are rendered from prompts.json."""
+    import subprocess
+    src = run_eval.ROOT / "results" / "2026-11-02"
+    dst = run_eval.ROOT / "results" / "pytest-nogit"
+    shutil.rmtree(dst, ignore_errors=True)
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("transcripts"))
+    try:
+        monkeypatch.setattr(run_eval, "_git", lambda *a: subprocess.CompletedProcess(a, 128, "", "not a git repository"))
+        run_eval.cmd_grade(argparse.Namespace(results=str(dst)))
+        for f in (src / "transcripts").rglob("*.md"):
+            assert (dst / "transcripts" / f.relative_to(src / "transcripts")).read_text() == f.read_text(), f
+    finally:
+        shutil.rmtree(dst, ignore_errors=True)

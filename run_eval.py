@@ -655,32 +655,40 @@ def run_commit(r, cfg):
     the 2026-11-02 history rewrite are translated with results/commit_map.tsv."""
     invs = [i for i in cfg.get("invocations", []) if i["at"] <= r["finished_at"]]
     commit = (invs[-1].get("git_commit") if invs else None) or cfg.get("git_commit")
-    if commit and _git("cat-file", "-e", f"{commit}^{{commit}}").returncode != 0:
-        rows = (ROOT / "results" / "commit_map.tsv").read_text().splitlines()
-        commit = dict(l.split("\t") for l in rows if not l.startswith("#")).get(commit, commit)
-    return commit
+    # Always translated, even where the old commit still exists locally, so the result doesn't depend on the clone.
+    rows = (ROOT / "results" / "commit_map.tsv").read_text().splitlines()
+    return dict(l.split("\t") for l in rows if not l.startswith("#")).get(commit, commit)
 
 
-def prompt_of(r, cfg, condition):
-    """The prompt a record was actually sent: stored on the record, or rendered from the task file at the commit
-    the record ran at (records from before prompts were stored)."""
+def prompt_of(r, cfg, condition, frozen):
+    """The prompt a record was actually sent: stored on the record, or, for records from before prompts were stored,
+    rendered from the task file at the commit the record ran at. Those renderings are kept in the run's
+    prompts.json, so a copy of the repository without git history (the submitted ZIP) can still be graded."""
     if "prompt" in r:
         return r["prompt"]["system"], r["prompt"]["users"]
     commit = run_commit(r, cfg)
-    for path in (f"tasks/{r['task']}.json", f"tasks/retired/{r['task']}.json"):
-        shown = _git("show", f"{commit}:{path}")
-        if shown.returncode == 0:
-            task = json.loads(shown.stdout)
-            return build_messages(task, condition)[0], user_turns(task, condition)
-    raise SystemExit(f"no task file for {r['task']} at {commit}")
+    key = f"{commit}:{r['task']}"
+    if key not in frozen:
+        for path in (f"tasks/{r['task']}.json", f"tasks/retired/{r['task']}.json"):
+            shown = _git("show", f"{commit}:{path}")
+            if shown.returncode == 0:
+                task = json.loads(shown.stdout)
+                frozen[key] = {"system": build_messages(task, condition)[0], "users": user_turns(task, condition)}
+                break
+        else:
+            raise SystemExit(f"no task file for {r['task']} at {commit}, and no entry in prompts.json")
+    return frozen[key]["system"], frozen[key]["users"]
 
 
 def write_transcripts(out_dir, latest, scores, tasks, condition="guided", folder=""):
     by_key = {(s["model"], s["task"], s["trial"]): s for s in scores}
     cfg = json.loads((out_dir / "run_config.json").read_text()) if (out_dir / "run_config.json").exists() else {}
+    frozen_path = out_dir / "prompts.json"
+    frozen = json.loads(frozen_path.read_text()) if frozen_path.exists() else {}
+    known = len(frozen)
     for (model, tid, trial), r in latest.items():
         s = by_key[(model, tid, trial)]
-        system, users = prompt_of(r, cfg, condition)
+        system, users = prompt_of(r, cfg, condition, frozen)
         verdict = "PASS" if s["pass"] else ("PARSE FAILURE" if not s["parsed"] else "FAIL")
         parts = [f"# {tid} | {model} | trial {trial} | {verdict}", "",
                  f"- Requested model: `{r['requested_model']}`; returned: "
@@ -708,6 +716,8 @@ def write_transcripts(out_dir, latest, scores, tasks, condition="guided", folder
         path = out_dir / "transcripts" / model / folder / f"{tid}__t{trial}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(parts) + "\n")
+    if len(frozen) > known:
+        frozen_path.write_text(json.dumps(dict(sorted(frozen.items())), indent=1) + "\n")
 
 
 # --- estimate ---
