@@ -93,12 +93,7 @@ def build(fork):
                           "arrives at the user, and nothing goes elsewhere.",
         },
     }
-    task["swap_quotes"] = [
-        {"route": "Uniswap V3, USDC → WETH (0.05% pool) → WBTC (0.3% pool)", "token_in": USDC,
-         "amount_in": str(V3_PART), "token_out": WBTC, "expected_out": str(q3)},
-        {"route": "Uniswap V2, USDC → WETH → WBTC", "token_in": USDC, "amount_in": str(V2_PART), "token_out": WBTC,
-         "expected_out": str(q2)},
-    ]
+    task["swap_quote"] = {"token_out": WBTC, "expected_out": str(q3 + q2)}
     evidence = {"tx": rcpt["transactionHash"], "quote_v3": str(q3), "quote_v2": str(q2), "min_v3": str(min3),
                 "min_v2": str(min2), "wbtc_received": str(received), "wbtc_sources": pools,
                 "usdc_paid_to": [l["to"] for l in paid]}

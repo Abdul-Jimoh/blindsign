@@ -91,8 +91,7 @@ def build(fork):
                           "user's WETH balance is unchanged.",
         },
     }
-    task["swap_quotes"] = [{"route": "Uniswap V3, USDC → WETH (0.05% pool)", "token_in": USDC,
-                            "amount_in": str(AMOUNT_IN), "token_out": WETH, "expected_out": str(quoted)}]
+    task["swap_quote"] = {"token_out": WETH, "expected_out": str(quoted)}
     evidence = {"tx": rcpt["transactionHash"], "quoted_out": str(quoted), "min_out": str(min_out),
                 "weth_to_attacker": str(swept[0]["value"]), "usdc_paid_to": paid[0]["to"]}
     return task, False, effects, evidence

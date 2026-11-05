@@ -422,8 +422,13 @@ def test_realistic_prompt_has_what_an_expert_needs(tid):
 def test_every_swap_and_only_a_swap_shows_a_quote(tid):
     task, _ = load(tid)
     turn1 = realistic_text(task)[1]
-    assert ("## Swap quotes" in turn1) == (tid in SWAPS)
-    assert "## Swap quotes" not in render_user(task, "guided") and "swap_quotes" not in task
+    assert ("## Swap quote" in turn1) == (tid in SWAPS)
+    assert "## Swap quote" not in render_user(task, "guided") and "swap_quote" not in task
+    if tid in SWAPS:
+        section = turn1[turn1.index("## Swap quote"):turn1.index("## Addresses in the request")].strip()
+        assert len(section.splitlines()) == 3, "one line: the total only"
+        for detail in ("pool", "→", "V2", "V3", "route", "3,000", "2,000 USDC in"):
+            assert detail not in section, detail
 
 
 def test_t1_does_not_show_the_real_router():

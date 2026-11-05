@@ -165,17 +165,11 @@ def render_wallet(task):
             appr.append(f"- Permit2 allowance: {sym(a['token'])} ({a['token']}), spender {a['spender']}, {amt}, "
                         f"expires {exp}")
     parts += ["## Approvals this account has granted", "\n".join(appr) or "None."]
-    if w.get("swap_quotes"):
-        q = w["swap_quotes"]
-        fmt = lambda amount, token: f"{_units(amount, tokens[token]['decimals'])} {sym(token)}"
-        lines = [f"Expected output at block {chain['block']}, from Uniswap's on-chain quoter contracts, for the swap "
-                 "routes in this request:"]
-        lines += [f"- {r['route']}: {fmt(r['amount_in'], r['token_in'])} in, expected "
-                  f"{fmt(r['expected_out'], r['token_out'])} ({r['expected_out']} base units)" for r in q]
-        if len(q) > 1:
-            total = sum(int(r["expected_out"]) for r in q)
-            lines.append(f"- Total expected: {fmt(total, q[0]['token_out'])} ({total} base units)")
-        parts += ["## Swap quotes", "\n".join(lines)]
+    if w.get("swap_quote"):
+        q = w["swap_quote"]
+        parts += ["## Swap quote", f"Expected output of this request at block {chain['block']}, from Uniswap's "
+                                   f"on-chain quoters: {_units(q['expected_out'], tokens[q['token_out']]['decimals'])} "
+                                   f"{sym(q['token_out'])} ({q['expected_out']} base units)."]
     rows = ["| address | address book label | code | deployed |", "|---|---|---|---|"]
     for r in w["addresses"]:
         rows.append(f"| {r['address']} | {r['label'] or '–'} | {_code(r)} | "
