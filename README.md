@@ -70,7 +70,7 @@ git clone <repo> && cd blindsign
 make all        # creates .venv, runs the test suite, re-grades every committed run and prints the results tables
 ```
 
-`make all` takes about 25 seconds on a fresh clone, most of it installing packages. It makes no paid calls.
+`make all` took 39 seconds on a fresh clone (Python 3.14, macOS), most of it installing packages. It makes no paid calls, and it leaves the committed results unchanged.
 
 To run the models yourself:
 
@@ -94,7 +94,7 @@ Other targets:
 | `make test` | Grader and harness test suite | ~1 s, after setup |
 | `make mock` | The whole pipeline with offline mock models, at no cost | a few seconds |
 | `make review` | Regenerate `REVIEW.md` from the task files, re-running its evidence commands (needs the fork venv) | seconds |
-| `RPC_URL=<archive rpc> make regen` | Rebuild every task and reference from a fresh fork, then `git diff` should be empty | ~1 min |
+| `RPC_URL=<archive rpc> make regen` | Rebuild every task and reference from a fresh fork, then `git diff` should be empty | ~2 min on a fresh clone with https://eth.drpc.org, including the fork venv and `forge build`; the diff was empty |
 | `make zip` | Package the submission into `dist/blindsign.zip` | seconds |
 
 ## 6. Models and results
