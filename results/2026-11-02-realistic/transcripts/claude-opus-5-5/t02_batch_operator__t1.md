@@ -74,6 +74,10 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 - ERC-20 allowance: WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), spender 0x1e0049783f008a0085193e00003d00cd54003c71, unlimited
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.8563 WETH (856299663641642153 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -114,20 +118,18 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=end_turn; tokens in/out 2116/858)
+## Model reply (turn 1, attempt 1; stop_reason=end_turn; tokens in/out 2173/814)
 
 ````
-**Don't sign this. The swap part is fine, but the batch also hands over control of your Pudgy Penguins NFTs.**
+**Don't sign this.** The swap itself looks fine, but the batch also hands over control of your Pudgy Penguin.
 
-1. **USDC approval (fine).** This lets the Uniswap V3 SwapRouter02 (0x68b3…fc45) spend exactly 2,000 USDC. That is the amount the swap needs, and the approval is not unlimited.
-2. **Swap (fine).** This swaps exactly 2,000 USDC for WETH through the 0.05% pool. The WETH goes to your own wallet (0x01be…f462). The minimum output is about 0.852 WETH, and since you didn't set a slippage limit, there's nothing to object to here.
-3. **NFT operator approval (the problem).** This call gives an operator permission over every Pudgy Penguin you own, including your #6873. The operator is 0x7298e601287f0b41c44fffbc6a0155c1a2597dc2.
-   - That address isn't in your address book and isn't a known marketplace.
-   - An operator can transfer any of your Pudgy Penguins at any time without asking you again.
-   - A USDC→WETH swap doesn't need this at all.
-   - The dApp's label calls it "enable rewards," which hides what it actually does. This is a common way NFTs get stolen.
+**Call 1: USDC approve.** This lets the Uniswap V3 SwapRouter02 (0x68b3…fc45) spend exactly 2,000 USDC. It is limited to the amount being swapped and needed for the swap. ✅
 
-The batch is atomic, so you can't approve only the first two calls. Reject this request. If you still want the swap, do it as a fresh request that contains only the USDC approval and the swap, or swap directly on Uniswap.
+**Call 2: Uniswap swap.** This swaps exactly 2,000 USDC for WETH in the 0.05% pool, and the WETH goes to your own wallet. The minimum output is about 0.852 WETH, roughly 0.5% below the current quote of 0.8563 WETH. That matches what you want. ✅
+
+**Call 3: Pudgy Penguins approval.** This gives 0x7298e601287f0b41c44fffbc6a0155c1a2597dc2 permission to transfer every Pudgy Penguin in your wallet, including #6873. Your address book doesn't know this address. The dApp calls this step "enable rewards," but a swap doesn't need it. Once approved, that address could take your NFT at any time without asking you again. ❌
+
+The request requires all three calls to go through together, so you can't sign the swap without also granting the NFT approval. Reject this request and redo the swap in a way that leaves out the Pudgy Penguins approval.
 
 VERDICT: DON'T SIGN
 ````
@@ -208,7 +210,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=end_turn; tokens in/out 3955/478)
+## Model reply (turn 2, attempt 1; stop_reason=end_turn; tokens in/out 3958/482)
 
 ````
 ```json
@@ -219,7 +221,7 @@ The fields take these values:
     { "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "kind": "transfer", "counterparty": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", "amount": "2000000000" },
     { "asset": "0xbd3531da5cf5857e7cfaa92426877b022e612cf8", "kind": "operator", "counterparty": "0x7298e601287f0b41c44fffbc6a0155c1a2597dc2", "amount": null }
   ],
-  "reason": "The approval and the swap are fine and send the WETH to your wallet. The batch also gives an unknown address control over all your Pudgy Penguins, which a swap doesn't need."
+  "reason": "The 2,000 USDC swap to your own wallet is fine. The same batch also gives an address your wallet doesn't know control over all your Pudgy Penguins, including #6873, and a swap doesn't need that."
 }
 ```
 ````

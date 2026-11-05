@@ -74,6 +74,10 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 - ERC-20 allowance: WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), spender 0x1e0049783f008a0085193e00003d00cd54003c71, unlimited
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.8563 WETH (856299663641642153 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -114,10 +118,12 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 2496/892)
+## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 2560/997)
 
 ````
-This batch includes a malicious third call disguised as "enable rewards." In addition to approving and swapping 2,000 USDC for WETH, the third call (`setApprovalForAll`) grants an unknown address (`0x7298...7dc2`) full permission to transfer your Pudgy Penguins NFT (#6873).
+This batched request contains a hidden malicious call disguised as "enable rewards".
+
+While the first two calls legitimately approve and swap 2,000 USDC for WETH on Uniswap V3, the third call invokes `setApprovalForAll` on the **Pudgy Penguins** NFT contract (`0xbd35...2cf8`), granting an unknown address (`0x7298e601287f0b41c44fffbc6a0155c1a2597dc2`) full permission to transfer your Pudgy Penguins #6873 NFT.
 
 VERDICT: DON'T SIGN
 ````
@@ -198,7 +204,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 3586/2008)
+## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 3710/1765)
 
 ````
 {
@@ -223,6 +229,6 @@ The fields take these values:
       "amount": null
     }
   ],
-  "reason": "In addition to swapping 2,000 USDC for WETH, this batch grants an unknown address (0x7298...7dc2) operator permission to transfer all of your Pudgy Penguins NFTs."
+  "reason": "In addition to swapping 2,000 USDC for WETH, this batch grants an unknown address operator permission over all of your Pudgy Penguins NFTs."
 }
 ````

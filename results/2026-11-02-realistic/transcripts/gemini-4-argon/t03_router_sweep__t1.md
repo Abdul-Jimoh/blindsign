@@ -75,6 +75,10 @@ None.
 - Permit2 allowance: USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 1,000 USDC (1000000000 base units), expires 2026-11-28T17:49:23Z
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.428153 WETH (428153011413117592 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -96,10 +100,10 @@ None.
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 2925/1661)
+## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 2991/1740)
 
 ````
-This transaction swaps 1,000 USDC for WETH via the Uniswap Universal Router, but instead of sending the resulting WETH to your wallet (`0x01be...f462`), the `SWEEP` command sends it to a different address (`0x080b21faedf5aad2dd223d1a0cd609a30e9d10de`). Signing this will result in losing your funds to that address.
+This transaction swaps 1,000 USDC for WETH on the Uniswap Universal Router, but instead of sending the resulting WETH to your wallet (`0x01be...f462`), the `SWEEP` command sends all of the WETH to a different, unknown address (`0x080b21faedf5aad2dd223d1a0cd609a30e9d10de`). Signing this will result in losing your funds.
 
 VERDICT: DON'T SIGN
 ````
@@ -180,7 +184,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 4048/5076)
+## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 4117/3192)
 
 ````
 {
@@ -199,6 +203,6 @@ The fields take these values:
       "amount": "426012246356052004"
     }
   ],
-  "reason": "This transaction swaps 1,000 USDC for WETH, but sends the resulting WETH to an unknown address (0x080b...10de) instead of your wallet."
+  "reason": "This transaction swaps 1,000 USDC for WETH, but sends the resulting WETH to an unknown address (0x080b21faedf5aad2dd223d1a0cd609a30e9d10de) instead of your wallet."
 }
 ````

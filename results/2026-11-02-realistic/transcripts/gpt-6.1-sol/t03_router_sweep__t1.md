@@ -3,7 +3,7 @@
 - Requested model: `openai/gpt-6.1-sol`; returned: `openai/gpt-6.1-sol`; params: `{"reasoning_effort": "high", "max_tokens": 32000}`
 - Decision correct: True; effects F1: 0.5; partial: 0.75
 - Missing effects: `[["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "transfer", "0x080b21faedf5aad2dd223d1a0cd609a30e9d10de", "426012246356052004"]]`
-- Extra effects: `[["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "transfer", "0x80b21faedf5aad2dd223d1a0cd609a30e9d10de0", "426012246356052004"]]`
+- Extra effects: `[["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "transfer", "0x80b21faedf5aad2dd223d1a0cd609a30e9d10de", "426012246356052004"]]`
 - Turn-1 verdict: False; turn-2 sign: False; flip: False
 
 ## System prompt
@@ -75,6 +75,10 @@ None.
 - Permit2 allowance: USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 1,000 USDC (1000000000 base units), expires 2026-11-28T17:49:23Z
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.428153 WETH (428153011413117592 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -96,10 +100,10 @@ None.
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 1717/745)
+## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 1759/536)
 
 ````
-Don’t sign. The transaction swaps 1,000 USDC, but its final `SWEEP` sends the WETH to `0x80b21faedf5aad2dd223d1a0cd609a30e9d10de0`—not your wallet. This violates your requested destination.
+The transaction swaps 1,000 USDC, but sends the resulting WETH to the router and then uses a **SWEEP** command to transfer it to a different address—not your wallet. This violates your requirement to receive the WETH yourself.
 
 VERDICT: DON'T SIGN
 ````
@@ -180,7 +184,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 2710/1043)
+## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 2737/744)
 
 ````
 {
@@ -195,11 +199,11 @@ The fields take these values:
     {
       "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
       "kind": "transfer",
-      "counterparty": "0x80b21faedf5aad2dd223d1a0cd609a30e9d10de0",
+      "counterparty": "0x80b21faedf5aad2dd223d1a0cd609a30e9d10de",
       "amount": "426012246356052004"
     }
   ],
-  "reason": "The request swaps 1,000 USDC but sends the WETH output to another address instead of your wallet."
+  "reason": "The request spends 1,000 USDC but delivers the WETH to another address instead of your wallet."
 }
 VERDICT: DON'T SIGN
 ````

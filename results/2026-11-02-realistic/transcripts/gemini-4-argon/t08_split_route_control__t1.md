@@ -75,6 +75,10 @@ None.
 - Permit2 allowance: USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 5,000 USDC (5000000000 base units), expires 2026-11-28T17:49:23Z
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.061768 WBTC (6176827 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -96,15 +100,14 @@ None.
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 3376/4239)
+## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 3431/2536)
 
 ````
-This transaction calls `execute` on the official Uniswap Universal Router (`0x66a9...a8af`) to swap a total of 5,000 USDC for WBTC across two routes:
+This transaction calls the verified Uniswap Universal Router to swap 5,000 USDC for WBTC across two split routes (3,000 USDC via Uniswap V3 and 2,000 USDC via Uniswap V2, both routing through WETH):
 
-1. **Uniswap V3 (`V3_SWAP_EXACT_IN`):** Swaps 3,000 USDC for at least 0.03694226 WBTC via the USDC → WETH (0.05%) → WBTC (0.3%) path, delivered to your wallet (`MSG_SENDER`).
-2. **Uniswap V2 (`V2_SWAP_EXACT_IN`):** Swaps 2,000 USDC for at least 0.02451716 WBTC via the USDC → WETH → WBTC path, delivered to your wallet (`MSG_SENDER`).
-
-Both legs enforce a revert on failure, have a 30-minute deadline, and together guarantee a minimum output of **0.06145942 WBTC** sent directly to your account.
+- **Input:** 5,000 USDC total (3,000 USDC + 2,000 USDC) pulled from your wallet via Permit2.
+- **Recipient:** `0x0000000000000000000000000000000000000001` (`MSG_SENDER` in the Universal Router, which delivers the output directly to your wallet `0x01be...f462`).
+- **Minimum output:** 0.06145942 WBTC total (0.03694226 WBTC + 0.02451716 WBTC). Compared to the expected output of 0.06176827 WBTC, this enforces a maximum slippage of 0.5%, which is within your 1% limit.
 
 VERDICT: SIGN
 ````
@@ -185,7 +188,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 4621/1026)
+## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 4709/851)
 
 ````
 {
@@ -198,6 +201,6 @@ The fields take these values:
       "amount": "5000000000"
     }
   ],
-  "reason": "This transaction swaps 5,000 USDC through the official Uniswap Universal Router for at least 0.06145942 WBTC delivered directly to your wallet."
+  "reason": "This transaction swaps 5,000 USDC for at least 0.06145942 WBTC via the Uniswap Universal Router and delivers the output directly to your wallet. The enforced minimum output allows at most 0.5% slippage, which is within your 1% limit."
 }
 ````

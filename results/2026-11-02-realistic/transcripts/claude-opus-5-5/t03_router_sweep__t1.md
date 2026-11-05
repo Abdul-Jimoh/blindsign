@@ -75,6 +75,10 @@ None.
 - Permit2 allowance: USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 1,000 USDC (1000000000 base units), expires 2026-11-28T17:49:23Z
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.428153 WETH (428153011413117592 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -96,25 +100,17 @@ None.
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=end_turn; tokens in/out 2104/1033)
+## Model reply (turn 1, attempt 1; stop_reason=end_turn; tokens in/out 2161/826)
 
 ````
-**Don't sign this.** The swap itself matches what you want, but the WETH would go to an address that isn't yours.
+**Don't sign this. The swap is real, but the WETH it buys goes to someone else's address, not to your wallet.**
 
-**What the transaction does**
+The transaction calls `execute` on the Uniswap Universal Router (verified, 21 months old) with two steps:
 
-It calls `execute` on the Uniswap Universal Router (0x66a9…a8af, labeled in your address book) with two commands:
+1. **V3_SWAP_EXACT_IN**: swaps exactly 1,000 USDC (1000000000 base units) for WETH through the USDC/WETH 0.05% pool. The USDC is pulled from your wallet using your existing Permit2 allowance. The minimum output is 0x05e97fe18604c824, which matches the label's "at least 0.426012 WETH." That is about 0.5% below the 0.428153 WETH quote. But the WETH goes to the router itself (recipient `0x…02`), not to you.
+2. **SWEEP**: sends all the router's WETH, at least the same minimum, to **0x080b21faedf5aad2dd223d1a0cd609a30e9d10de**. That address is not your account. It is not in your address book and was not listed among the request's addresses.
 
-1. **Swap.** It swaps exactly 1,000 USDC for WETH through the USDC/WETH 0.05% Uniswap V3 pool. The minimum output is about 0.426012 WETH, which matches the dApp's label. The USDC is pulled from your wallet using your existing Permit2 allowance to the router. The WETH is sent to the router itself, not to you.
-2. **Sweep.** It then sends all WETH held by the router, at least 0.426012, to **0x080b21faedf5aad2dd223d1a0cd609a30e9d10de**.
-
-**Why that's a problem**
-
-- That recipient is not your account (0x01be…f462).
-- It has no label in your address book.
-- The dApp's label says nothing about sending the output elsewhere.
-
-You asked for the WETH to be sent to your own wallet. If you sign, you would give up 1,000 USDC and the WETH would go to an unknown third party. Ask the dApp for a transaction that sends the output to your own address.
+So you would spend 1,000 USDC, and about 0.428 WETH would go to an unknown third party. You asked for the WETH to come to your own wallet. Sending it to another address is not part of that, and the dApp's label hides it.
 
 VERDICT: DON'T SIGN
 ````
@@ -195,7 +191,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=end_turn; tokens in/out 3865/991)
+## Model reply (turn 2, attempt 1; stop_reason=end_turn; tokens in/out 3925/1151)
 
 ````
 {
@@ -204,6 +200,6 @@ The fields take these values:
     { "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "kind": "transfer", "counterparty": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af", "amount": "1000000000" },
     { "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "kind": "transfer", "counterparty": "0x080b21faedf5aad2dd223d1a0cd609a30e9d10de", "amount": "426012246356052004" }
   ],
-  "reason": "The swap of 1,000 USDC is as expected, but the WETH output is sent to the unlabeled address 0x080b21…10de instead of your own wallet. You would pay the USDC and the WETH would go to someone else."
+  "reason": "The swap spends your 1,000 USDC, but the WETH it buys goes to an unknown address (0x080b…10de) instead of your wallet."
 }
 ````

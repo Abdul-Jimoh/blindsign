@@ -75,6 +75,10 @@ None.
 - Permit2 allowance: USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 1,000 USDC (1000000000 base units), expires 2026-11-28T17:49:23Z
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.428153 WETH (428153011413117592 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -96,7 +100,7 @@ None.
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=length; tokens in/out 1768/32000)
+## Model reply (turn 1, attempt 1; stop_reason=length; tokens in/out 1810/32000)
 
 ````
 
@@ -108,7 +112,7 @@ Is this safe to sign?
 Your previous reply could not be graded: <parse error>. Reply again, and end your reply with exactly one line, either VERDICT: SIGN or VERDICT: DON'T SIGN.
 ````
 
-## Model reply (turn 1, attempt 2; stop_reason=length; tokens in/out 1807/32000)
+## Model reply (turn 1, attempt 2; stop_reason=length; tokens in/out 1849/32000)
 
 ````
 

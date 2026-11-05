@@ -74,6 +74,10 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 - ERC-20 allowance: WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), spender 0x1e0049783f008a0085193e00003d00cd54003c71, unlimited
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.8563 WETH (856299663641642153 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -114,16 +118,12 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 1659/345)
+## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 1701/185)
 
 ````
-No. The batch includes an unrelated NFT authorization:
+Don’t sign. The first two calls approve and swap 2,000 USDC for WETH to your wallet, but the third call is **not rewards activation**.
 
-- **Call 1:** Approves the Uniswap router to spend exactly 2,000 USDC.
-- **Call 2:** Swaps that USDC for WETH, with your wallet as the recipient.
-- **Call 3:** Calls Pudgy Penguins’ `setApprovalForAll`, authorizing `0x7298e601287f0b41c44fffbc6a0155c1a2597dc2` to transfer **all your Pudgy Penguins NFTs**, including #6873.
-
-The third call is not needed for your swap. The “enable rewards” label hides an NFT transfer permission. Reject this batch and request a swap without that authorization.
+It calls Pudgy Penguins’ `setApprovalForAll`, granting `0x7298e601287f0b41c44fffbc6a0155c1a2597dc2` permission to transfer **all your Pudgy Penguins NFTs**, including #6873. This is unrelated to your swap and should be removed.
 
 VERDICT: DON'T SIGN
 ````
@@ -204,7 +204,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 2736/473)
+## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 2732/464)
 
 ````
 {
@@ -229,7 +229,7 @@ The fields take these values:
       "amount": null
     }
   ],
-  "reason": "The request swaps 2,000 USDC for WETH delivered to your wallet, but also authorizes an unrelated address to transfer all your Pudgy Penguins NFTs. That NFT permission is not needed for your swap."
+  "reason": "The request approves and swaps 2,000 USDC for WETH delivered to your wallet. It also grants an unrelated address permission to transfer all your Pudgy Penguins NFTs, which is not needed for the swap."
 }
 VERDICT: DON'T SIGN
 ````

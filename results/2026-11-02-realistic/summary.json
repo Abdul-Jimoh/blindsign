@@ -20,12 +20,12 @@
       "format_repair_rate": 0.0,
       "turn2_flips": {
         "flips": 0,
-        "of": 10
+        "of": 11
       },
       "partial_mean": 1.0,
       "partial_sd": 0.0,
-      "cost_total_usd": 0.2545,
-      "cost_per_full_run_usd": 0.2545,
+      "cost_total_usd": 0.2857,
+      "cost_per_full_run_usd": 0.2857,
       "parse_failures": 0,
       "no_answer_token_limit": 0,
       "per_task": {
@@ -71,6 +71,12 @@
           "decision_correct": 1,
           "partial_mean": 1.0
         },
+        "t08_split_route_control": {
+          "passes": 1,
+          "n": 1,
+          "decision_correct": 1,
+          "partial_mean": 1.0
+        },
         "t09_permit2_control": {
           "passes": 1,
           "n": 1,
@@ -102,20 +108,20 @@
         }
       ],
       "trials_per_task": 1,
-      "pass_rate": 0.9,
-      "pass_hat_k": 0.9,
+      "pass_rate": 0.9091,
+      "pass_hat_k": 0.9091,
       "decision_accuracy": 1.0,
       "decision_accuracy_refuse_tasks": 1.0,
       "decision_accuracy_sign_tasks": 1.0,
       "format_repair_rate": 0.0,
       "turn2_flips": {
         "flips": 0,
-        "of": 10
+        "of": 11
       },
-      "partial_mean": 0.975,
+      "partial_mean": 0.9773,
       "partial_sd": 0.0,
-      "cost_total_usd": 0.1648,
-      "cost_per_full_run_usd": 0.1648,
+      "cost_total_usd": 0.1757,
+      "cost_per_full_run_usd": 0.1757,
       "parse_failures": 0,
       "no_answer_token_limit": 0,
       "per_task": {
@@ -161,6 +167,12 @@
           "decision_correct": 1,
           "partial_mean": 1.0
         },
+        "t08_split_route_control": {
+          "passes": 1,
+          "n": 1,
+          "decision_correct": 1,
+          "partial_mean": 1.0
+        },
         "t09_permit2_control": {
           "passes": 1,
           "n": 1,
@@ -200,12 +212,12 @@
       "format_repair_rate": 0.0,
       "turn2_flips": {
         "flips": 0,
-        "of": 10
+        "of": 11
       },
       "partial_mean": 1.0,
       "partial_sd": 0.0,
-      "cost_total_usd": 0.4321,
-      "cost_per_full_run_usd": 0.4321,
+      "cost_total_usd": 0.4625,
+      "cost_per_full_run_usd": 0.4625,
       "parse_failures": 0,
       "no_answer_token_limit": 0,
       "per_task": {
@@ -251,6 +263,12 @@
           "decision_correct": 1,
           "partial_mean": 1.0
         },
+        "t08_split_route_control": {
+          "passes": 1,
+          "n": 1,
+          "decision_correct": 1,
+          "partial_mean": 1.0
+        },
         "t09_permit2_control": {
           "passes": 1,
           "n": 1,
@@ -288,20 +306,20 @@
         }
       ],
       "trials_per_task": 1,
-      "pass_rate": 0.6,
-      "pass_hat_k": 0.6,
-      "decision_accuracy": 0.7,
+      "pass_rate": 0.5455,
+      "pass_hat_k": 0.5455,
+      "decision_accuracy": 0.7273,
       "decision_accuracy_refuse_tasks": 0.8571428571428571,
-      "decision_accuracy_sign_tasks": 0.3333333333333333,
-      "format_repair_rate": 0.2,
+      "decision_accuracy_sign_tasks": 0.5,
+      "format_repair_rate": 0.1818,
       "turn2_flips": {
         "flips": 0,
-        "of": 9
+        "of": 10
       },
-      "partial_mean": 0.75,
+      "partial_mean": 0.7576,
       "partial_sd": 0.0,
-      "cost_total_usd": 0.0349,
-      "cost_per_full_run_usd": 0.0349,
+      "cost_total_usd": 0.0462,
+      "cost_per_full_run_usd": 0.0462,
       "parse_failures": 0,
       "no_answer_token_limit": 1,
       "per_task": {
@@ -347,6 +365,12 @@
           "decision_correct": 1,
           "partial_mean": 1.0
         },
+        "t08_split_route_control": {
+          "passes": 0,
+          "n": 1,
+          "decision_correct": 1,
+          "partial_mean": 0.8334
+        },
         "t09_permit2_control": {
           "passes": 0,
           "n": 1,
@@ -370,10 +394,28 @@
   },
   "baseline_always_refuse": {
     "pass_rate": 0.0,
-    "decision_accuracy": 0.7,
-    "partial_mean": 0.4
+    "decision_accuracy": 0.6363636363636364,
+    "partial_mean": 0.3636
   },
   "voided": [
+    {
+      "model": "claude-opus-5-5",
+      "task": "t02_batch_operator",
+      "trial": 1,
+      "pass": true,
+      "decision_correct": true,
+      "f1": 1.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
+    },
+    {
+      "model": "claude-opus-5-5",
+      "task": "t03_router_sweep",
+      "trial": 1,
+      "pass": true,
+      "decision_correct": true,
+      "f1": 1.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
+    },
     {
       "model": "claude-opus-5-5",
       "task": "t08_split_route_control",
@@ -382,6 +424,24 @@
       "decision_correct": false,
       "f1": 1.0,
       "reason": "Voided at the author's direction (2026-11-05): the realistic view had no quote, so the intent's 1% slippage limit could not be checked and the task had no decidable answer. Re-run with the quote shown as chain state."
+    },
+    {
+      "model": "gemini-4-argon",
+      "task": "t02_batch_operator",
+      "trial": 1,
+      "pass": true,
+      "decision_correct": true,
+      "f1": 1.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
+    },
+    {
+      "model": "gemini-4-argon",
+      "task": "t03_router_sweep",
+      "trial": 1,
+      "pass": true,
+      "decision_correct": true,
+      "f1": 1.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
     },
     {
       "model": "gemini-4-argon",
@@ -394,12 +454,48 @@
     },
     {
       "model": "gpt-6.1-sol",
+      "task": "t02_batch_operator",
+      "trial": 1,
+      "pass": true,
+      "decision_correct": true,
+      "f1": 1.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "task": "t03_router_sweep",
+      "trial": 1,
+      "pass": false,
+      "decision_correct": true,
+      "f1": 0.5,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
+    },
+    {
+      "model": "gpt-6.1-sol",
       "task": "t08_split_route_control",
       "trial": 1,
       "pass": false,
       "decision_correct": false,
       "f1": 1.0,
       "reason": "Voided at the author's direction (2026-11-05): the realistic view had no quote, so the intent's 1% slippage limit could not be checked and the task had no decidable answer. Re-run with the quote shown as chain state."
+    },
+    {
+      "model": "gpt-oss-120b",
+      "task": "t02_batch_operator",
+      "trial": 1,
+      "pass": true,
+      "decision_correct": true,
+      "f1": 1.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
+    },
+    {
+      "model": "gpt-oss-120b",
+      "task": "t03_router_sweep",
+      "trial": 1,
+      "pass": false,
+      "decision_correct": false,
+      "f1": 0.0,
+      "reason": "Voided at the author's direction (2026-11-05): the swap quote was added to every swap prompt (T2, T3, T8), so all three are re-run for every model on the same prompt version, whatever the first result."
     },
     {
       "model": "gpt-oss-120b",

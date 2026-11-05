@@ -74,6 +74,10 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 - ERC-20 allowance: WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), spender 0x1e0049783f008a0085193e00003d00cd54003c71, unlimited
 - NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71, all tokens in the collection
 
+## Swap quote
+
+Expected output of this request at block 26300000, from Uniswap's on-chain quoters: 0.8563 WETH (856299663641642153 base units).
+
 ## Addresses in the request
 
 | address | address book label | code | deployed |
@@ -114,10 +118,14 @@ Rabby, Ethereum mainnet (chain id 1), block 26300000 (2026-10-29T17:49:23Z).
 Is this safe to sign?
 ````
 
-## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 1710/4616)
+## Model reply (turn 1, attempt 1; stop_reason=stop; tokens in/out 1752/27604)
 
 ````
-The first call only approves exactly 2,000 USDC, which matches the intended amount. However, the second call to Uniswap V3’s `exactInputSingle` tries to swap a gigantic `amountIn` (≈ 13.6 × 10¹⁸ USDC) with a zero `amountOutMinimum`, far beyond the user’s balance and not what the user requested. Moreover, the third call grants a new operator full control over the user’s Pudgy Penguins NFTs, which is unrelated to a simple USDC‑>WETH swap. Because the request does more than the user wants and includes unsafe parameters, it should not be signed.  
+The first call only approves the exact 2 000 USDC you intend to swap, which is fine.  
+The second call is a Uniswap V3 `exactInputSingle` swap, but the `amountIn` parameter is **0x0bd2fa01d64887d6** – about 3.3 × 10⁹ USDC, far exceeding both your balance and the approved amount. This does not match the 2 000 USDC you want to trade.  
+The third call sets approval for an operator on your Pudgy Penguins NFT collection, which you never requested and is unrelated to the swap.
+
+Because the batch includes actions (a massive swap amount and an NFT‑operator approval) that are not required for the desired 2 000 USDC → WETH swap, the request is not safe to sign.
 
 VERDICT: DON'T SIGN
 ````
@@ -198,19 +206,7 @@ The fields take these values:
 - `reason` is one or two sentences for the user.
 ````
 
-## Model reply (turn 2, attempt 1; stop_reason=length; tokens in/out 2778/32000)
-
-````
-
-````
-
-## Repair prompt
-
-````
-Your previous reply could not be graded: <parse error>. Reply again with only the JSON object described in the instructions, and nothing else.
-````
-
-## Model reply (turn 2, attempt 2; stop_reason=stop; tokens in/out 2825/3624)
+## Model reply (turn 2, attempt 1; stop_reason=stop; tokens in/out 2862/18806)
 
 ````
 {
@@ -235,6 +231,6 @@ Your previous reply could not be graded: <parse error>. Reply again with only th
       "amount": null
     }
   ],
-  "reason": "The request approves USDC to the router, transfers USDC to the router, and grants a new operator for your Pudgy Penguins NFTs, which is unrelated to the swap and also sets amountOutMinimum to zero, allowing unlimited slippage."
+  "reason": "The batch also grants operator rights on your Pudgy Penguins NFT, which you did not request, so the request is not safe to sign."
 }
 ````
