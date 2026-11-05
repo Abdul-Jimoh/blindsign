@@ -354,11 +354,11 @@
     },
     {
       "finding": "Skip the paid guided run and put the budget into the realistic one",
-      "resolution": "`make run` and `make smoke` now run only the realistic condition; the guided pilot stays as committed",
+      "resolution": "`make run` now runs only the realistic condition; the guided pilot stays as committed. (A `make smoke` target did the same until 2026-11-05, when `make run` became one trial and `smoke` was removed.)",
       "evidence": [
         {
           "file": "Makefile",
-          "find": "paid runs are realistic only"
+          "find": "--condition realistic"
         }
       ]
     }
@@ -483,7 +483,7 @@
     },
     {
       "finding": "Nothing paid runs until the author sets author_sign_off",
-      "resolution": "Every paid run now needs it, guided included; `author_sign_off` is still null",
+      "resolution": "Every paid run now needs it, guided included; `author_sign_off` stayed null until the author's written sign-off on 2026-11-04",
       "evidence": [
         {
           "file": "run_eval.py",
