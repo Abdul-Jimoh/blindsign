@@ -488,6 +488,18 @@ def test_turn_2_ignores_one_trailing_verdict_line(tail):
     assert not grade_text(answer(False, ref["effects"]) + tail, ref, task)["parsed"], "the guided parser is unchanged"
 
 
+def test_a_short_address_is_not_padded():
+    """The author's decision (2026-11-06): an address that drops its leading zero is not the address."""
+    task, ref = load("t03_router_sweep")
+    short = copy.deepcopy(ref["effects"])
+    for e in short:
+        if e["counterparty"].startswith("0x0"):
+            e["counterparty"] = "0x" + e["counterparty"][3:]
+    assert short != ref["effects"]
+    g = grade_two_turn("VERDICT: DON'T SIGN", answer(False, short), ref, task)
+    assert g["decision_correct"] and not g["pass"]
+
+
 EVERYDAY = {("erc20", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
             ("erc20", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
             ("erc20", "0x6b175474e89094c44da98b954eedeac495271d0f", "0x000000000022d473030f116ddee9f6b43ac78ba3"),

@@ -184,9 +184,11 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 - zero-amount transfers and approvals, and effects to the user's own account, which the prompt says to omit;
 - in the realistic condition, one `VERDICT:` line after the turn-2 JSON. The realistic system prompt asks every reply to end with a verdict line, and that prompt stays in place for turn 2, so a model that follows it there isn't penalised. The guided parser is unchanged.
 
+**Addresses are not padded.** An address must be written as 40 lowercase hex digits after `0x`, as the prompt asks; case is the only thing forgiven. A shorter string that equals the right address as a number is not padded (the author's decision, 2026-11-06). This fails exactly one trial in any run, Sol's T3, and the results table says so.
+
 **Format failures.** Prose outside the JSON, a missing key, an unknown effect kind, or (in the realistic condition) a turn 1 that doesn't end with the verdict line gets one format-repair retry per turn. If the reply still fails, the trial scores 0. A model that spends its whole token budget and returns nothing also scores 0, but the results table reports it as "no answer (token limit)", apart from wrong answers and parse failures. Each turn is graded on its first reply that parses under the current grader, so a repair that a later leniency rule made unnecessary is neither graded nor counted. A rate-limit error from a provider is never recorded as an answer: the harness waits and retries, and a trial cut off by one resumes from its stored replies. The results table reports the share of trials that needed a repair, and decision accuracy separately for refuse and sign tasks. In the realistic condition it also reports turn-2 flips, where the JSON's `sign` contradicts the turn-1 verdict; flips are reported, not scored.
 
-**Tests.** `make test` runs 261 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
+**Tests.** `make test` runs 262 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
 - the reference answer passes;
 - each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, and every other task's reference;
 - an empty effect list fails for every task except T11, where it is the reference;

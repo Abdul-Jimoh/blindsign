@@ -598,6 +598,20 @@
           "find": "def test_an_empty_reply_at_the_token_limit_is_reported_as_no_answer"
         }
       ]
+    },
+    {
+      "finding": "Pre-push check (2026-11-06): Sol's graded T3 address has 39 hex digits, equal to the reference as a number; the voided first trial's was a different, shifted address",
+      "resolution": "The author's decision: keep it strict. Addresses must be 40 lowercase hex digits; a short address is not padded. Sol's T3 stays a fail, and the README describes both slips exactly",
+      "evidence": [
+        {
+          "file": "graders/tests/test_grader.py",
+          "find": "def test_a_short_address_is_not_padded"
+        },
+        {
+          "file": "README.md",
+          "find": "**Addresses are not padded.**"
+        }
+      ]
     }
   ]
 }
