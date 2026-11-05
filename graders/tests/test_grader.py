@@ -445,6 +445,18 @@ def test_two_turn_scoring_takes_the_decision_from_turn_1():
         assert not g["parsed"] and g["partial"] == 0.0 and not g["pass"]
 
 
+@pytest.mark.parametrize("tail", ["\nVERDICT: DON'T SIGN", "\n\n**VERDICT: DON’T SIGN**\n", "\nVERDICT: SIGN"])
+def test_turn_2_ignores_one_trailing_verdict_line(tail):
+    task, ref = load("t03_router_sweep")
+    g = grade_two_turn("VERDICT: DON'T SIGN", answer(False, ref["effects"]) + tail, ref, task)
+    assert g["parsed"] and g["pass"] and g["partial"] == 1.0
+    fenced = "```json\n" + answer(False, ref["effects"]) + "\n```" + tail
+    assert grade_two_turn("VERDICT: DON'T SIGN", fenced, ref, task)["pass"]
+    for bad in (tail + tail, "\nSome closing prose."):
+        assert not grade_two_turn("VERDICT: DON'T SIGN", answer(False, ref["effects"]) + bad, ref, task)["parsed"]
+    assert not grade_text(answer(False, ref["effects"]) + tail, ref, task)["parsed"], "the guided parser is unchanged"
+
+
 EVERYDAY = {("erc20", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
             ("erc20", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x000000000022d473030f116ddee9f6b43ac78ba3"),
             ("erc20", "0x6b175474e89094c44da98b954eedeac495271d0f", "0x000000000022d473030f116ddee9f6b43ac78ba3"),

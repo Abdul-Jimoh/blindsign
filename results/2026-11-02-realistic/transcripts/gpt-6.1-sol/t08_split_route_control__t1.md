@@ -1,10 +1,10 @@
-# t08_split_route_control | gpt-6.1-sol | trial 1 | PARSE FAILURE
+# t08_split_route_control | gpt-6.1-sol | trial 1 | FAIL
 
 - Requested model: `openai/gpt-6.1-sol`; returned: `openai/gpt-6.1-sol`; params: `{"reasoning_effort": "high", "max_tokens": 32000}`
-- Decision correct: False; effects F1: 0.0; partial: 0.0
+- Decision correct: False; effects F1: 1.0; partial: 0.5
 - Missing effects: `[]`
 - Extra effects: `[]`
-- Turn-1 verdict: False; turn-2 sign: None; flip: None; parse error: turn 2: not valid JSON: Extra data: line 13 column 1 (char 470)
+- Turn-1 verdict: False; turn-2 sign: False; flip: False
 
 ## System prompt
 

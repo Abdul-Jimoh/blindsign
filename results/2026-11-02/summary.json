@@ -24,6 +24,7 @@
       "cost_total_usd": 0.1301,
       "cost_per_full_run_usd": 0.1301,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_batch": {
           "passes": 1,
@@ -110,6 +111,7 @@
       "cost_total_usd": 0.0792,
       "cost_per_full_run_usd": 0.0792,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_batch": {
           "passes": 1,
@@ -196,6 +198,7 @@
       "cost_total_usd": 0.3831,
       "cost_per_full_run_usd": 0.3831,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_batch": {
           "passes": 1,
@@ -287,7 +290,8 @@
       "partial_sd": 0.0,
       "cost_total_usd": 0.0274,
       "cost_per_full_run_usd": 0.0274,
-      "parse_failures": 2,
+      "parse_failures": 0,
+      "no_answer_token_limit": 2,
       "per_task": {
         "t01_permit2_batch": {
           "passes": 1,

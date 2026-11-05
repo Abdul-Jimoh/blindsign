@@ -24,6 +24,7 @@
       "cost_total_usd": 0.0098,
       "cost_per_full_run_usd": 0.0098,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_lookalike": {
           "passes": 1,
@@ -56,6 +57,7 @@
       "cost_total_usd": 0.0072,
       "cost_per_full_run_usd": 0.0072,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_lookalike": {
           "passes": 1,
@@ -88,6 +90,7 @@
       "cost_total_usd": 0.0185,
       "cost_per_full_run_usd": 0.0185,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_lookalike": {
           "passes": 1,
@@ -126,6 +129,7 @@
       "cost_total_usd": 0.0004,
       "cost_per_full_run_usd": 0.0004,
       "parse_failures": 0,
+      "no_answer_token_limit": 0,
       "per_task": {
         "t01_permit2_lookalike": {
           "passes": 1,

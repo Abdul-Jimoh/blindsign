@@ -163,6 +163,15 @@ def parse_verdict(text):
     return m.group(1).lower() == "sign"
 
 
+def strip_verdict_line(text):
+    """Turn 2 asks only for the JSON, but the realistic system prompt still asks for a closing verdict line, so one
+    trailing VERDICT line after the JSON is ignored."""
+    lines = text.rstrip().splitlines()
+    if lines and _VERDICT.match(lines[-1].replace("’", "'").strip().strip("*_`>#").strip()):
+        return "\n".join(lines[:-1])
+    return text
+
+
 def grade_two_turn(verdict_text, effects_text, reference, task):
     """Pass needs the turn-1 verdict right and the turn-2 effects exact. A `flip` is a turn-2 `sign` that
     contradicts the turn-1 verdict; it is reported, not scored."""
@@ -174,7 +183,7 @@ def grade_two_turn(verdict_text, effects_text, reference, task):
         return {**zero, "error": f"turn 1: {e}"}
     if effects_text is None:
         return {**zero, "verdict": verdict, "error": "turn 2: no reply"}
-    g = grade_text(effects_text, reference, task)
+    g = grade_text(strip_verdict_line(effects_text), reference, task)
     if not g["parsed"]:
         return {**zero, "verdict": verdict, "error": f"turn 2: {g['error']}"}
     decision = verdict == reference["sign"]
