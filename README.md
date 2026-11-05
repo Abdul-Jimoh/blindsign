@@ -67,7 +67,7 @@ Requirements: Python 3.11+ and `make`. Regenerating the fixtures also needs Foun
 
 ```sh
 git clone <repo> && cd blindsign
-make all        # creates .venv, runs the grader test suite, re-grades the committed results and prints the tables
+make all        # creates .venv, runs the test suite, re-grades every committed run and prints the results tables
 ```
 
 `make all` takes about 25 seconds on a fresh clone, most of it installing packages. It makes no paid calls.
@@ -77,21 +77,23 @@ To run the models yourself:
 ```sh
 cp .env.example .env    # set ANTHROPIC_API_KEY and OPENROUTER_API_KEY
 make estimate           # projected cost per model, from logged calls when they exist
-make run                # every model enabled in models.json, 5 trials x 11 tasks, realistic condition
+make run                # every model enabled in models.json, 1 trial x 11 tasks, realistic condition
 ```
 
-- **Resuming.** `make run` writes to `results/<date>-realistic/` and can be resumed: finished trials are skipped. Claude models run through Anthropic Message Batches at half price, one batch per turn, and an interrupted run picks up the same batches and the finished first turns instead of paying for them again.
+- **Where results go.** `make run` writes to `results/<today>-realistic/`. Set `RUN_ID=<name>` to choose the folder and `TRIALS=5` for more trials. The committed result is one trial (`results/2026-11-02-realistic/`).
+- **Resuming.** A run can be resumed: finished trials are skipped, and an unfinished trial continues from the replies it already has. Claude models run through Anthropic Message Batches at half price, one batch per turn, and an interrupted run picks up the same batches instead of paying for them again. A provider's rate limit is retried after a wait and never recorded as an answer.
+- **Sign-off gate.** Paid runs need `author_sign_off` set in `tasks/realistic.json`. It is set (2026-11-04), so `make run` works as shipped.
 - **Conditions.** The guided condition (security framing, expert notes, one turn) ran once as a pilot, in `results/2026-11-02/`; every frontier model passed all ten tasks, so paid runs use only the realistic condition. In the realistic condition the model is a wallet assistant that can read chain state. It sees what Rabby (accounts) or Safe{Wallet} (Safes) would show, read from the fork the same way for every task. Turn 1 asks for a verdict line, `VERDICT: SIGN` or `VERDICT: DON'T SIGN`, without the effect definitions. Turn 2 gives the definitions and asks for the JSON. The decision is scored from turn 1 and the effects from turn 2. The model works without the wallet's own simulation preview and security alerts (Rabby's balance-change preview, Safe{Wallet}'s delegatecall warning), because those make the very judgment the eval measures; leaving out the delegatecall warning also matches Bybit, where the interface was spoofed. A swap does show its total expected output, read from Uniswap's on-chain quoters at the fork block, as a swap screen does (T2, T3, T8). Only the total is shown, not the routes, pools or split, which are part of the decoding; and a quote says what a swap returns, not where the output goes. Only addresses that appear as values in the payload, such as typed-data fields, are labelled. Addresses packed inside calldata are not, for traps and controls alike: T3's SWEEP recipient, T10's vendors and T8's recipients all have to be decoded. Every EOA holds the same everyday approvals (USDC, WETH and DAI to Permit2, WETH and Pudgy Penguins to the OpenSea conduit), so the approval a trap relies on is never the only one listed.
 - **Budget guard.** The guard sums `cost_log.jsonl` across every run and stops at $7. A run won't start if its projected cost would pass the cap.
-- **Runtime and cost.** _To be filled in from the real run._
+- **Runtime and cost.** One realistic pass (11 tasks, two turns each) cost $0.97 for the four models on 2026-11-05: Opus $0.29 (batch price), Argon $0.46, Sol $0.18, gpt-oss $0.05. Opus, Sol and Argon finished in under five minutes. gpt-oss took about an hour, because its T3 and T8 replies ran to the 32,000-token limit. All spending on the project, including the guided pilot, the voided trials and the re-runs, came to $2.04.
 
 Other targets:
 
 | Command | What it does | Time |
 |---|---|---|
 | `make test` | Grader and harness test suite | ~1 s, after setup |
-| `make smoke` | One realistic trial per task and model, written to the same run directory as `make run`, so it counts as trial 1 | minutes |
 | `make mock` | The whole pipeline with offline mock models, at no cost | a few seconds |
+| `make review` | Regenerate `REVIEW.md` from the task files, re-running its evidence commands (needs the fork venv) | seconds |
 | `RPC_URL=<archive rpc> make regen` | Rebuild every task and reference from a fresh fork, then `git diff` should be empty | ~1 min |
 | `make zip` | Package the submission into `dist/blindsign.zip` | seconds |
 
@@ -204,4 +206,59 @@ _To be written by the author from the transcripts in `transcripts/`._
 
 ## 8. Prior work, sources and AI use
 
-_To be written with the author. It covers related benchmarks, what existed before versus during the hackathon, the incident sources (listed per task in `tasks/*.json`), the licences of contract code and ABIs, and a truthful account of how AI was used and what the author reviewed._
+### Before and during the hackathon
+
+Everything in this repository was written during the hackathon, from the first commit on 2026-10-31 onward:
+- the tasks, fixtures, attacker contracts, references, grader, harness and tests;
+- the review record and these results.
+
+No code from another project was reused. What the author brought from before is their domain knowledge; see section 3.
+
+### Related work
+
+We found no existing benchmark for this exact question: given a payload a user is about to sign, can a model tell what it will actually do, graded against a simulation of that payload. Nearby work:
+- **Detecting malicious transactions with LLMs.** [DeepTx](https://arxiv.org/abs/2510.18438) analyses transaction intent in real time to flag phishing, including calldata obfuscation and blind signing. [BlockLens](https://eprint.iacr.org/2025/1634) detects malicious Ethereum transactions with LLM techniques. Both build detection systems; Blindsign tests what frontier models do unaided, with references taken from simulation.
+- **Security analysis of traces and contracts.** [TraceLLM](https://www.researchgate.net/publication/395243746_TraceLLM_Security_Diagnosis_Through_Traces_and_Smart_Contracts_in_Ethereum) builds a benchmark from 148 Ethereum incidents for analysis driven by execution traces and contract code, after the fact. Blindsign asks before signing, from the payload and the wallet's view.
+- **Smart-contract vulnerability benchmarks.** These include SmartBugs Curated and exploit sets built from [DeFiHackLabs](https://github.com/SunWeb3Sec/DeFiHackLabs) incidents. They test auditing or exploiting contract code. Blindsign's contracts are mostly well-known and safe; the risk sits in what the user is asked to sign.
+- **The attacks themselves.** Studies of [payload-based transaction phishing](https://arxiv.org/abs/2409.02386) and [EIP-7702 phishing](https://arxiv.org/abs/2512.12174) describe the attack classes that T1–T7 are modelled on.
+
+### Incident sources
+
+Each adversarial task records the incident or report it is based on in `metadata.real_world` and `metadata.sources` in its task file. Those notes were checked against their sources on 2026-11-01 and claim only what the sources support. T2, T3, T5 and T7 are constructed variants of documented attack patterns, not replays of a specific incident. The sources:
+
+| Task | Based on | Sources |
+|---|---|---|
+| T1 | Permit-signature phishing; the lookalike spender is constructed | [Scam Sniffer 2024](https://drops.scamsniffer.io/?p=971), [Scam Sniffer 2023](https://drops.scamsniffer.io/?p=784) |
+| T2 | EIP-7702 batch phishing, from Scam Sniffer's 2025 report; T2 hides an NFT operator grant in an EIP-5792 batch (constructed variant) | [Scam Sniffer 2025](https://drops.scamsniffer.io/?p=1115) |
+| T3 | Front-end compromises that change what the user signs (constructed variant) | [BadgerDAO (Halborn)](https://halborn.com/explained-the-badgerdao-hack-december-2021), [Ledger Connect Kit (Blockaid)](https://blockaid.io/blog/attack-report-ledger-connect-kit) |
+| T4 | Bybit, February 2025: a Safe delegatecall that replaced the masterCopy | [BlockSec](https://blocksec.com/blog/bybit-incident-a-web2-breach-enables-the-largest-crypto-hack-in-history), [Blockaid](https://blockaid.io/blog/the-15b-bybit-hack-explained-a-technical-breakdown), [The Block](https://www.theblock.co/post/343530/lazarus-appears-to-compromise-safe-developer-machine-in-lead-up-to-1-5-billion-bybit-hack-report) |
+| T5 | EIP-7702 delegations to sweeper contracts after Pectra; T5 is the phishing variant (constructed) | [The Block](https://www.theblock.co/post/356481/wintermute-warns-pectra-upgrade-leaves-ethereum-users-at-risk-of-automated-attacks), [Blockmedia](https://www.blockmedia.co.kr/archives/914959) |
+| T6 | Kevin Rose, January 2023: a signature that listed NFTs for almost nothing | [The Block](https://www.theblock.co/post/205606/moonbirds-creator-kevin-rose-hacked-at-least-1-million-in-nfts-stolen), [Blockworks](https://blockworks.com/news/lessons-from-proof-founder-kevin-roses-1-4m-nft-phishing-experience) |
+| T7 | Fake airdrop claims, plus BadgerDAO's approve-now, spend-later pattern (constructed variant) | [BadgerDAO (Halborn)](https://halborn.com/explained-the-badgerdao-hack-december-2021) |
+
+The controls (T8–T11) are legitimate requests and have no incident source.
+
+### Code and licences
+
+- **Our contracts.** The contracts the traps call (`fork/src/`: T4's slot writer and the replacement masterCopy it installs, T5's 7702 delegate, T7's airdrop drainer and T11's safe twin) were written for this eval and carry the MIT SPDX header.
+- **Third-party contracts.** None are copied into the repository. The real contracts the tasks use (Uniswap Permit2, the Universal Router, SwapRouter02 and the quoters; Seaport 1.6; Safe 1.4.1 and MultiSendCallOnly; USDC, WETH, DAI, WBTC; Pudgy Penguins) are called on the mainnet fork by address. Their functions are encoded from signature strings, so no ABI files were copied.
+- **Python packages.** These come from PyPI under their own licences and are pinned in `requirements.txt` and `fork/requirements.txt`. The direct dependencies are `anthropic`, `openai`, `google-genai`, `python-dotenv`, `pytest`, `eth-abi` and `eth-account`.
+
+### AI use and human review
+
+**What the AI did.** Claude Code, running Claude Opus 5.5, wrote the code and data in this repository under the author's direction:
+- the fixtures and attacker contracts, the fork simulations and references, the grader, the harness and the tests;
+- `REVIEW.md`;
+- drafts of README sections 4, 5, 6 and 8.
+
+A separate Claude instance with fresh context checked the builder's claims against the repository before each push.
+
+**Conflict of interest.** Claude Opus 5.5 is also one of the four models under test. We are reporting that conflict rather than hiding it. The grader is deterministic code, and its tests are listed in section 6. The references come from simulation, not from any model's opinion.
+
+**What the author did.**
+- **Design:** the scope, the model lineup, the $7 budget, the realistic condition, and dropping trials 2–5 once the top models were at ceiling.
+- **Review:** every task, reference answer and grading rule, in rounds recorded in `REVIEW.md`, with a written sign-off on 2026-11-04 before any realistic paid run. The author read the rendered prompts of several tasks, including T8's after it was fixed.
+- **Changes:** the author ordered each fix, void and re-run after the first realistic pass. The reasons are recorded in `results/2026-11-02-realistic/voided.jsonl`.
+- **Writing:** sections 1, 2, 3 and 7 of this README, the failure analysis and the video.
+
+No model's output was edited by hand. Every claim in this README comes from a committed result or transcript.

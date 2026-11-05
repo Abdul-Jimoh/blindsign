@@ -2,12 +2,11 @@ PY ?= python3
 VENV ?= .venv
 BIN := $(VENV)/bin
 FORK_VENV ?= fork/.venv
-RESULTS ?= $(lastword $(sort $(wildcard results/20??-??-??)))
-# smoke and run share a run directory, so the smoke trial counts as trial 1 of the full run.
-RUN_ID ?= $(if $(RESULTS),$(notdir $(RESULTS)),$(shell date -u +%Y-%m-%d))
-REALISTIC = results/$(RUN_ID)-realistic
+RUNS = $(sort $(dir $(wildcard results/20*/run_config.json)))
+RUN_ID ?= $(shell date -u +%Y-%m-%d)
+TRIALS ?= 1
 
-.PHONY: all setup test grade run smoke estimate mock regen review zip clean
+.PHONY: all setup test grade run estimate mock regen review zip clean
 
 all: setup test grade
 
@@ -22,19 +21,15 @@ test: setup
 	$(BIN)/pytest -q graders/tests
 
 grade: setup
-	@if [ -n "$(RESULTS)" ]; then $(BIN)/python run_eval.py grade --results $(RESULTS); \
-	else echo "no results/<date>/ directory yet"; fi
-	@if [ -d "$(REALISTIC)" ]; then $(BIN)/python run_eval.py grade --results $(REALISTIC); fi
+	@for d in $(RUNS); do $(BIN)/python run_eval.py grade --results $$d || exit 1; done
 
 # The guided condition ran once as a pilot (results/2026-11-02) and is at ceiling, so paid runs are realistic only.
+# The reported result is one trial; TRIALS=5 runs more. A finished run directory is resumed, never re-paid.
 run: setup
-	$(BIN)/python run_eval.py run --run-id $(RUN_ID)-realistic --condition realistic
-
-smoke: setup
-	$(BIN)/python run_eval.py run --trials 1 --run-id $(RUN_ID)-realistic --condition realistic
+	$(BIN)/python run_eval.py run --trials $(TRIALS) --run-id $(RUN_ID)-realistic --condition realistic
 
 estimate: setup
-	$(BIN)/python run_eval.py estimate
+	$(BIN)/python run_eval.py estimate --trials $(TRIALS)
 
 mock: setup
 	rm -rf results/mock results/mock-realistic
