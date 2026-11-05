@@ -1,4 +1,5 @@
 import copy
+import difflib
 import json
 import re
 from pathlib import Path
@@ -44,8 +45,11 @@ def test_t11_is_t7_with_only_the_helper_changed():
     assert (t7["intent"], t7["label"]) == (t11["intent"], t11["label"])
     assert (r7["sign"], r11["sign"], r11["effects"]) == (False, True, [])
     src7, src11 = (t["context"]["code"][0]["text"].splitlines() for t in (t7, t11))
-    changed = [(a, b) for a, b in zip(src7, src11 + [""]) if a != b]
-    assert "TREASURY" in changed[0][0] and "positionAtClaim" in "".join(src11) and "transferFrom(account" not in "".join(src11)
+    diff = [l for l in difflib.unified_diff(src7, src11, lineterm="", n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---")]
+    assert len(diff) == 5, diff
+    assert all("TREASURY" in l for l in diff[:2]) and diff[2].startswith("+") and "positionAtClaim;" in diff[2]
+    assert diff[3].startswith("-") and "transferFrom(account" in diff[3]
+    assert diff[4].startswith("+") and "positionAtClaim[account] = position;" in diff[4]
     for t in (t7, t11):
         approvals = t["wallet"]["approvals"]
         assert any(a.get("spender") == t["request"]["payload"]["to"] and a["amount"] == str(2**256 - 1) for a in approvals)

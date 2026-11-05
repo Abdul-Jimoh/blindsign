@@ -344,7 +344,7 @@
     },
     {
       "finding": "Leave the author's columns blank; add \"Changes since 11-02\"; rename the per-task notes",
-      "resolution": "Every \"Reviewed by author\" cell is blank; each table has a \"Changes since 11-02\" column (relative to 211066e, the version reviewed); the per-task notes are \"Resolution notes\". `review/render.py` keeps initials the author enters in REVIEW.md when it regenerates the file",
+      "resolution": "Every \"Reviewed by author\" cell was left blank until the author's sign-off on 2026-11-04; each table has a \"Changes since 11-02\" column (relative to 211066e, the version reviewed); the per-task notes are \"Resolution notes\". `review/render.py` keeps initials the author enters in REVIEW.md when it regenerates the file",
       "evidence": [
         {
           "file": "review/render.py",

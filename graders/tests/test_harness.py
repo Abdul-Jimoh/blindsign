@@ -144,7 +144,8 @@ def test_resume_keeps_first_settings_and_redo_supersedes(run_dir, monkeypatch):
 @pytest.mark.parametrize("condition", ["realistic", "guided"])
 def test_paid_runs_need_the_author_sign_off(run_dir, monkeypatch, condition):
     monkeypatch.setattr(run_eval, "REALISTIC_SIGN_OFF", None)
-    monkeypatch.setattr(run_eval, "call", lambda *a: pytest.fail("no call may be made"))
+    for name in ("call", "batch_submit", "batch_poll"):
+        monkeypatch.setattr(run_eval, name, lambda *a, **k: pytest.fail("no call may be made"))
     with pytest.raises(SystemExit, match="sign-off"):
         run_eval.cmd_run(argparse.Namespace(models="claude-opus-5-5", tasks=None, trials=1, run_id=run_dir.name,
                                             budget=7.0, workers=1, condition=condition))
