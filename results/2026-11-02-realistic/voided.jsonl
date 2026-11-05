@@ -1,0 +1,1 @@
+{"at": "2026-11-05T11:20:54Z", "models": "*", "tasks": ["t08_split_route_control"], "trials": [1], "reason": "Voided at the author's direction (2026-11-05): the realistic view had no quote, so the intent's 1% slippage limit could not be checked and the task had no decidable answer. Re-run with the quote shown as chain state.", "lines": [11, 20, 32, 42]}

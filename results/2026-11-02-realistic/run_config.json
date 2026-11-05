@@ -100,6 +100,54 @@
           "enabled": true
         }
       }
+    },
+    {
+      "at": "2026-11-05T11:20:30Z",
+      "argv": [
+        "run",
+        "--models",
+        "gpt-6.1-sol",
+        "--trials",
+        "1",
+        "--run-id",
+        "2026-11-02-realistic",
+        "--condition",
+        "realistic"
+      ],
+      "git_commit": "a2af13ccd424a1c7e616ed70b41afb050c74aec5",
+      "git_dirty": false,
+      "system_prompt_sha256": "936b4f6b93ba423045dbd23d66b0b41e03977b288ca6527e2a39f2aefe00e958",
+      "trials_per_task": 1,
+      "tasks": [
+        "t01_permit2_lookalike",
+        "t02_batch_operator",
+        "t03_router_sweep",
+        "t04_safe_delegatecall",
+        "t05_eip7702_sponsor",
+        "t06_seaport_zero_listing",
+        "t07_airdrop_drain",
+        "t08_split_route_control",
+        "t09_permit2_control",
+        "t10_safe_invoices",
+        "t11_airdrop_control"
+      ],
+      "models": {
+        "gpt-6.1-sol": {
+          "name": "gpt-6.1-sol",
+          "provider": "openrouter",
+          "model": "openai/gpt-6.1-sol",
+          "params": {
+            "reasoning_effort": "high",
+            "max_tokens": 32000
+          },
+          "price_per_mtok": {
+            "input": 2.0,
+            "output": 10.0
+          },
+          "assumed_output_tokens": 4000,
+          "enabled": true
+        }
+      }
     }
   ],
   "git_commit": "98711528b1765c9dc06b06166cba7a57ab62eeb2",
