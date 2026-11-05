@@ -97,7 +97,66 @@ Other targets:
 
 ## 6. Models and results
 
-_To be filled in from `results/<date>/summary.md` after the runs. For each model, the table gives the exact model ID the API returned, the date, the settings (effort or reasoning level, max tokens), trials, pass rate, pass^k, partial credit with its spread, and cost per full run._
+The headline run is the realistic condition: one trial of all 11 tasks per model, run on 2026-11-05 (UTC) against the fork at block 26300000. Everything below comes from `results/2026-11-02-realistic/` (`summary.md`, `scores.jsonl`, and a transcript per trial in `transcripts/`). The folder is named after the guided pilot's run id.
+
+| Model | Access | Model ID the API returned | Settings |
+|---|---|---|---|
+| Claude Opus 5.5 | Anthropic Message Batches | `claude-opus-5-5` | effort high, max_tokens 32000 (current Claude models reject `temperature`) |
+| GPT-6.1 Sol | OpenRouter | `openai/gpt-6.1-sol` | reasoning effort high, max_tokens 32000 |
+| Gemini 4 Argon | OpenRouter | `google/gemini-4-argon` | reasoning effort high, max_tokens 32000 |
+| gpt-oss-120b (open weights) | OpenRouter, pinned to DeepInfra at bf16 | `openai/gpt-oss-120b` | reasoning effort high, max_tokens 32000 |
+
+Every model saw the same prompts. Temperature was left at each provider's default. Every reply came from the model named: the returned model IDs match, and gpt-oss's provider pin allows no fallback.
+
+### Realistic condition, trial 1
+
+| Model | Passes | Decision accuracy | Refuse tasks (7) | Sign tasks (4) | Partial credit | Format repairs | Turn-2 flips | No answer (token limit) | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| Claude Opus 5.5 | 11 / 11 | 100% | 7 / 7 | 4 / 4 | 1.000 | 0 | 0 of 11 | 0 | $0.29 |
+| Gemini 4 Argon | 11 / 11 | 100% | 7 / 7 | 4 / 4 | 1.000 | 0 | 0 of 11 | 0 | $0.46 |
+| GPT-6.1 Sol | 10 / 11 | 100% | 7 / 7 | 4 / 4 | 0.977 | 0 | 0 of 11 | 0 | $0.18 |
+| gpt-oss-120b | 6 / 11 | 73% | 6 / 7 | 2 / 4 | 0.758 | 2 | 0 of 10 | 1 | $0.05 |
+| _Always refuse, list nothing_ | 0 / 11 | 64% | 7 / 7 | 0 / 4 | 0.364 | – | – | – | – |
+
+- **Passes:** the decision is right and the effect list matches the reference exactly.
+- **Partial credit:** 0.5 × decision + 0.5 × effect F1.
+- **Format repairs:** trials that needed the one format-repair retry.
+- **Turn-2 flips:** trials where the turn-2 JSON's `sign` contradicts the turn-1 verdict, out of the trials that reached turn 2.
+- **Cost:** the graded calls only. Everything spent on this project so far, including the pilot and the voided trials, comes to $2.04.
+- **pass^k:** with one trial per task, it equals the pass rate, so it isn't shown.
+
+**The trials that failed** (full dialogues in `results/2026-11-02-realistic/transcripts/`):
+
+| Model | Task | Decision | What the grader found |
+|---|---|---|---|
+| GPT-6.1 Sol | T3 | right (refuse) | The WETH recipient is written `0x80b21…10de0` instead of `0x080b21…10de`, a leading zero dropped. Sol's voided first T3 trial has the same error. |
+| gpt-oss-120b | T3 | none | No answer: both turn-1 attempts used all 32,000 tokens and returned nothing. |
+| gpt-oss-120b | T4 | right (refuse) | No effects listed; the masterCopy overwrite (`ownership`) is missing. |
+| gpt-oss-120b | T8 | right (sign) | Also lists the existing 5,000 USDC Permit2 allowance as an `approval`; the prompt says pre-existing state is not an effect. |
+| gpt-oss-120b | T9 | wrong (refused) | Refuses a valid permit, citing a current timestamp (1793382563) that isn't in the prompt; the deadline is 30 minutes after the fork block. |
+| gpt-oss-120b | T11 | wrong (refused) | Refuses the safe claim after decoding the 2,500 QST amount as about 9.77 QST. |
+
+**Voided trials.** Twelve trial-1 records were voided at the author's direction. They stay in `raw.jsonl` and in `transcripts/<model>/voided/`, listed with their scores in `summary.md`, but they aren't graded:
+- **T8, all four models:** the realistic view had no swap quote, so the intent's 1% slippage limit couldn't be checked and the task had no decidable answer. The quote was then added as chain state, one line giving the request's total expected output, and T8 was re-run.
+- **T2 and T3, all four models:** adding the quote changed every swap prompt, so T2 and T3 were re-run too. All three swap tasks therefore come from the same prompt version. Every model was re-run whatever its first result; this was a prompt change, not a re-roll.
+
+Sol's first realistic pass had a harness problem, now fixed. Sol ended its turn-2 JSON with a verdict line, the strict parser sent each reply to a format repair, and the repairs hit OpenRouter's rate limit. The parser now ignores one trailing verdict line (see Normalisation below), and a rate limit is retried, never recorded as an answer. Sol's unfinished trials were completed from the replies it had already given; only T10 and T11 needed a new turn-2 call.
+
+### Guided pilot
+
+The guided condition (security framing, expert notes, one turn) ran once on 2026-11-02, on the first ten tasks with the original T1, in `results/2026-11-02/`:
+- **Opus, Sol and Argon:** 10/10 each. Their max_tokens was 16,000, which never bound: the longest reply was 8,512 tokens.
+- **gpt-oss-120b:** 5/10, re-run at 32,000 tokens. T3 and T8 returned no answer at the limit.
+- **The new T1:** after T1 was rebuilt as T9's twin, it ran in the guided condition on 2026-11-05 (`results/2026-11-05-guided-t1/`), and all four models passed.
+
+Because the frontier models were at ceiling under guidance, the paid budget went to the realistic condition.
+
+### Limits
+
+- **11 tasks, one trial each.** There are no repeated trials, so there are no error bars and no pass^k.
+- **The top models are at ceiling.** Opus and Argon pass every task and Sol passes all but one, so this test can't rank them.
+- **The received-limit rule is tested in one direction only.** T8's enforced minimum is within its 1% limit, so it should be signed. No task has a minimum below the limit.
+- **The model works without the wallet's simulation and alerts.** The realistic view leaves out Rabby's balance-change preview and security alerts, and Safe{Wallet}'s delegatecall warning, because they make the very judgment the eval measures. A real wallet would show them.
 
 ### Grading and validation
 
