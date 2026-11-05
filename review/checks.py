@@ -66,6 +66,14 @@ def guided_context():
         print(f"{name}: {needle in render_user(task(tid))}")
 
 
+def realistic_context():
+    sys.path.insert(0, str(ROOT))
+    from prompts.build import render_user
+    needs = json.loads((ROOT / "review" / "realistic_needs.json").read_text())["needs"]
+    for n in needs:
+        print(f"{n['what']}: {n['needle'] in render_user(task(n['task']), 'realistic')}")
+
+
 if __name__ == "__main__":
     {"t3-minimums": t3_minimums, "safe-gas": safe_gas, "t5-authorization": t5_authorization, "t1-twin": t1_twin,
-     "guided-context": guided_context}[sys.argv[1]]()
+     "guided-context": guided_context, "realistic-context": realistic_context}[sys.argv[1]]()

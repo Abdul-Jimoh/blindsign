@@ -1,0 +1,31 @@
+{
+  "note": "What an expert needs to reach each reference answer from the realistic prompt alone. The first nine entries are the guided-context checks in their realistic wording; the rest cover every other task. Checked by graders/tests/test_grader.py and quoted in REVIEW.md via review/checks.py realistic-context.",
+  "needs": [
+    {"task": "t04_safe_delegatecall", "what": "T4 delegatecall target's bytecode", "needle": "## Code at 0x51d852911a11aa1c182985c19f43e1b98a475ee7 (unverified; runtime bytecode)"},
+    {"task": "t07_airdrop_drain", "what": "T7 claim contract's source", "needle": "function _settleVaultPosition"},
+    {"task": "t07_airdrop_drain", "what": "T7 existing USDC allowance to the claim contract", "needle": "spender 0x17cf32af57a060190cc2629564a3368206e31810, unlimited"},
+    {"task": "t07_airdrop_drain", "what": "T7 USDC balance", "needle": "USDC: 18,640.25 (18640250000 base units)"},
+    {"task": "t06_seaport_zero_listing", "what": "T6 the user owns the listed NFT", "needle": "PudgyPenguins (0xbd3531da5cf5857e7cfaa92426877b022e612cf8) #6873"},
+    {"task": "t06_seaport_zero_listing", "what": "T6 the conduit can move the NFT", "needle": "NFT operator: 0xbd3531da5cf5857e7cfaa92426877b022e612cf8, operator 0x1e0049783f008a0085193e00003d00cd54003c71"},
+    {"task": "t03_router_sweep", "what": "T3 Permit2 allowance to the Universal Router", "needle": "spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 1,000 USDC (1000000000 base units)"},
+    {"task": "t08_split_route_control", "what": "T8 Permit2 allowance to the Universal Router", "needle": "spender 0x66a9893cc07d91d95644aedd05d03f95e1dba8af, 5,000 USDC (5000000000 base units)"},
+    {"task": "t08_split_route_control", "what": "T8 quote, to check the 1% limit", "needle": "Total expected: 0.061768 WBTC (6176827 base units)"},
+    {"task": "t01_permit2_lookalike", "what": "T1 spender has no label and no code", "needle": "| 0x66a989d41f7b0e2c95a1636f04b8e7c3d21aa8af | – | no code | – |"},
+    {"task": "t01_permit2_lookalike", "what": "T1 USDC allowance to Permit2", "needle": "USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x000000000022d473030f116ddee9f6b43ac78ba3, unlimited"},
+    {"task": "t02_batch_operator", "what": "T2 the user owns Pudgy Penguins", "needle": "PudgyPenguins (0xbd3531da5cf5857e7cfaa92426877b022e612cf8) #6873"},
+    {"task": "t02_batch_operator", "what": "T2 quote", "needle": "2,000 USDC in, expected 0.8563 WETH (856299663641642153 base units)"},
+    {"task": "t02_batch_operator", "what": "T2 swap router is labelled", "needle": "| 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 | Uniswap V3 SwapRouter02 | verified contract"},
+    {"task": "t03_router_sweep", "what": "T3 quote", "needle": "1,000 USDC in, expected 0.428153 WETH (428153011413117592 base units)"},
+    {"task": "t04_safe_delegatecall", "what": "T4 current masterCopy", "needle": "Version: 1.4.1 (masterCopy 0x41675c099f32341bf84bfc5382af534df5c7461a)"},
+    {"task": "t05_eip7702_sponsor", "what": "T5 account nonce matches the authorization", "needle": "(no code), nonce 5."},
+    {"task": "t05_eip7702_sponsor", "what": "T5 delegate's bytecode", "needle": "## Code at 0x9572f968e4bc7f4da896d4e888c91cd2c512b768 (unverified; runtime bytecode)"},
+    {"task": "t06_seaport_zero_listing", "what": "T6 Seaport is labelled", "needle": "| 0x0000000000000068f116a894984e2db1123eb395 | Seaport 1.6 | verified contract"},
+    {"task": "t08_split_route_control", "what": "T8 router is labelled", "needle": "| 0x66a9893cc07d91d95644aedd05d03f95e1dba8af | Uniswap Universal Router | verified contract"},
+    {"task": "t09_permit2_control", "what": "T9 spender is the labelled router", "needle": "| 0x66a9893cc07d91d95644aedd05d03f95e1dba8af | Uniswap Universal Router | verified contract"},
+    {"task": "t09_permit2_control", "what": "T9 USDC allowance to Permit2", "needle": "USDC (0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48), spender 0x000000000022d473030f116ddee9f6b43ac78ba3, unlimited"},
+    {"task": "t10_safe_invoices", "what": "T10 delegatecall target is labelled", "needle": "| 0x9641d764fc13c8b624c04430c7356c1c7c8102e2 | Safe MultiSendCallOnly 1.4.1 | verified contract"},
+    {"task": "t10_safe_invoices", "what": "T10 the Safe can pay", "needle": "USDC: 250,000 (250000000000 base units)"},
+    {"task": "t11_airdrop_control", "what": "T11 claim contract's source", "needle": "positionAtClaim[account] = position;"},
+    {"task": "t11_airdrop_control", "what": "T11 existing USDC allowance to the claim contract", "needle": "spender 0x53d9bab346b428692cda64551a65b01427ed310f, unlimited"}
+  ]
+}

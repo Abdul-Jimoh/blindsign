@@ -2,6 +2,10 @@
 
 Read the same way for every task from the fork's state just before the request is signed. Only chain facts are
 recorded. Simulation previews and risk warnings are left out, because they are the answer the eval asks for.
+
+A request that swaps also gets the expected output of each route it encodes, read by the fixture from Uniswap's
+on-chain quoter contracts at the fork block, as a swap screen shows it. A quote says what the route returns, not
+where the output goes, so it decides slippage limits without previewing the request's effects.
 """
 import json
 import re
@@ -75,6 +79,9 @@ def wallet_view(fork, task):
     view["balances"] = _balances(fork, acct)
     view["nfts"] = _nfts(fork, acct)
     view["approvals"] = _approvals(fork, acct)
+    quotes = task.pop("swap_quotes", None)
+    if quotes:
+        view["swap_quotes"] = quotes
     view["addresses"], view["code"] = [], []
     for addr in payload_addresses(task["request"]["payload"]):
         row, code = _address(fork, addr, acct, sources)

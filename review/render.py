@@ -204,6 +204,11 @@ def main():
                         [f"| {cell(f['finding'])} | {cell(f['resolution'])} | {evidence(f['evidence'])} |"
                          for f in notes["findings_2026_11_04"]])]
 
+    parts += ["## Author review, 2026-11-05 (after realistic trial 1)",
+              "\n".join(["| Finding | Resolution | Evidence |", "|---|---|---|"] +
+                        [f"| {cell(f['finding'])} | {cell(f['resolution'])} | {evidence(f['evidence'])} |"
+                         for f in notes["findings_2026_11_05"]])]
+
     parts += ["## Per-task detail"]
     for t in tasks:
         tid, ref, md = t["id"], refs[t["id"]], t["metadata"]

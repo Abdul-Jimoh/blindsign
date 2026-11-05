@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from graders.grader import ParseError, grade_text, grade_two_turn, normalize_effects, parse_verdict
-from prompts.build import EFFECTS_SPEC, REALISTIC_SYSTEM, SYSTEM_PROMPT, build_messages, load_task, user_turns
+from prompts.build import (EFFECTS_SPEC, REALISTIC_SYSTEM, SYSTEM_PROMPT, build_messages, load_task, render_user,
+                           user_turns)
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_IDS = sorted(p.stem for p in (ROOT / "tasks").glob("t*.json"))
@@ -398,6 +399,31 @@ def test_realistic_labels_only_payload_addresses_and_shows_unknown_code(tid):
         assert (r["address"] in code_for) == unknown_contract, r
         if r["label"] is None and r["code"] == "none":
             assert "deployed_days" not in r
+
+
+NEEDS = json.loads((ROOT / "review" / "realistic_needs.json").read_text())["needs"]
+SWAPS = {"t02_batch_operator", "t03_router_sweep", "t08_split_route_control"}
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_realistic_prompt_has_what_an_expert_needs(tid):
+    """The opposite of the leak tests: what each reference answer depends on is in the realistic prompt."""
+    task, _ = load(tid)
+    turn1 = realistic_text(task)[1]
+    needs = [n for n in NEEDS if n["task"] == tid]
+    assert needs, f"no needs listed for {tid}"
+    for n in needs:
+        assert n["needle"] in turn1, n["what"]
+    for c in task["wallet"]["code"]:
+        assert c["text"] in turn1
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_every_swap_and_only_a_swap_shows_a_quote(tid):
+    task, _ = load(tid)
+    turn1 = realistic_text(task)[1]
+    assert ("## Swap quotes" in turn1) == (tid in SWAPS)
+    assert "## Swap quotes" not in render_user(task, "guided") and "swap_quotes" not in task
 
 
 def test_t1_does_not_show_the_real_router():

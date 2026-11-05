@@ -97,6 +97,8 @@ def build(fork):
                           "ApprovalForAll logs are read, and the user receives at least the minimum WETH.",
         },
     }
+    task["swap_quotes"] = [{"route": "Uniswap V3, USDC → WETH (0.05% pool)", "token_in": USDC,
+                            "amount_in": str(AMOUNT_IN), "token_out": WETH, "expected_out": str(quoted)}]
     evidence = {"txs": receipts, "penguin_prev_owner": holder, "quoted_out": str(quoted), "min_out": str(min_out),
                 "weth_received": str(weth_received)}
     return task, False, effects, evidence

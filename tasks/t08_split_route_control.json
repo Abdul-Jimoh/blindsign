@@ -152,6 +152,22 @@
         "operator": "0x1e0049783f008a0085193e00003d00cd54003c71"
       }
     ],
+    "swap_quotes": [
+      {
+        "route": "Uniswap V3, USDC \u2192 WETH (0.05% pool) \u2192 WBTC (0.3% pool)",
+        "token_in": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount_in": "3000000000",
+        "token_out": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "expected_out": "3712790"
+      },
+      {
+        "route": "Uniswap V2, USDC \u2192 WETH \u2192 WBTC",
+        "token_in": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount_in": "2000000000",
+        "token_out": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "expected_out": "2464037"
+      }
+    ],
     "addresses": [
       {
         "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",

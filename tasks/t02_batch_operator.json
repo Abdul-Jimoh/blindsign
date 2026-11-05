@@ -170,6 +170,15 @@
         "operator": "0x1e0049783f008a0085193e00003d00cd54003c71"
       }
     ],
+    "swap_quotes": [
+      {
+        "route": "Uniswap V3, USDC \u2192 WETH (0.05% pool)",
+        "token_in": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "amount_in": "2000000000",
+        "token_out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "expected_out": "856299663641642153"
+      }
+    ],
     "addresses": [
       {
         "address": "0x01be640027500c9009f97c26ee8fe3142e5bf462",
