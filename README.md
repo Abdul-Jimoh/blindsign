@@ -142,7 +142,7 @@ The full reasoning for each task is in `tasks/<id>.json` under `why_hard`, and i
 **Requirements:** Python 3.11 or later (tested on 3.11, 3.13 and 3.14) and `make`. Grading needs no network access and no API keys.
 
 ```sh
-git clone https://github.com/Abdul-Jimoh/blindsign.git && cd blindsign   # or unzip the submission
+unzip blindsign.zip -d blindsign && cd blindsign   # the submission ZIP; README.md is at its root
 make all    # creates .venv, runs the 262 tests, re-grades every committed run, prints the results tables
 ```
 
