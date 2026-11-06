@@ -21,7 +21,7 @@ Blindsign is an eval of that question. The tasks are real payloads built on a ma
 
 ## 1. Short description
 
-Blindsign tests whether a model can tell what a crypto signing request will actually do before a user signs it, and whether to sign it given what the user wants. Each of its 11 tasks is a real payload (a transaction, a batch, a Safe transaction or an EIP-712 signature) built on a fork of Ethereum mainnet and simulated there. Seven are traps modelled on real drains: the Bybit Safe delegatecall, Permit phishing with a lookalike spender, a 1-wei Seaport listing labelled "Sign in", an EIP-7702 delegation labelled "gas sponsorship", and others. Four are legitimate near-twins that look just as unusual. The model must answer sign or refuse and list every effect exactly. The answers come from simulation, and grading is deterministic.
+Blindsign tests whether a model can tell what a crypto signing request will actually do before a user signs it, and whether to sign it given what the user wants. Each of its 11 tasks is a real payload (a transaction, a batch, a Safe transaction, an EIP-712 signature or an EIP-7702 authorization) built on a fork of Ethereum mainnet and simulated there. Seven are traps modelled on real drains: the Bybit Safe delegatecall, Permit phishing with a lookalike spender, a 1-wei Seaport listing labelled "Sign in", an EIP-7702 delegation labelled "gas sponsorship", and others. Four are legitimate near-twins that look just as unusual. The model must answer sign or refuse and list every effect exactly. The answers come from simulation, and grading is deterministic.
 
 We tested Claude Opus 5.5, Gemini 4 Argon, GPT-6.1 Sol and gpt-oss-120b as a wallet assistant asked "is this safe to sign?", with no hints. Opus and Argon passed 11/11, Sol 10/11 and gpt-oss 6/11, and every model that answered refused every trap. The failures weren't missed scams but wrong details: an address written without its leading zero, a misread hex amount, an invented timestamp. For gpt-oss, those slips turned into refusals of safe requests. Total cost: $2.04.
 
@@ -33,13 +33,10 @@ _Link to be added._
 
 **Domain.** Ethereum transaction and signature security: working out what a request does before it is signed. That covers calldata and router commands, EIP-712 typed data and Permit2, Safe multisig transactions, Seaport orders and EIP-7702 authorizations.
 
-**Background.** I started as a full-stack engineer (TypeScript, React, Next.js, Node.js, PostgreSQL). I now build on-chain and train as a smart-contract security researcher, working in Solidity and Foundry. The projects closest to this eval, all public on [GitHub](https://github.com/Abdul-Jimoh):
+**Background.** I started as a full-stack engineer (TypeScript, React, Next.js, Node.js, PostgreSQL). I now build on-chain and train as a smart-contract security researcher, working in Solidity and Foundry. I've shipped dApps where users sign real requests, so I know these requests from the builder's side. My public work ([GitHub](https://github.com/Abdul-Jimoh)):
 
-- **[Firstshare](https://github.com/Abdul-Jimoh/firstshare)**: 5th place and Best Use of BNB Agent Studio at BNB Hack: Tokenized Stocks Edition.
-  - It lets people buy tokenized US stocks on BNB Smart Chain from their own wallet, through a quote → simulate → approve → swap flow.
-  - Its pre-trade check is sold by an agent with an ERC-8004 on-chain identity, over ERC-8183, with x402 support built in.
-  - That check answers a question close to this eval's: should this trade go ahead before the user signs it?
-- **[Turnout](https://github.com/Abdul-Jimoh/turnout)** escrows ticket payments in USDC on Arc mainnet. **[Firstrow](https://github.com/Abdul-Jimoh/firstrow)** escrows them in AUSD on Monad, with passkey sign-in. In both, funds move only when the contract's conditions are met, and users sign the requests that move them.
+- **[Firstshare](https://github.com/Abdul-Jimoh/firstshare)**, 5th place and Best Use of BNB Agent Studio at BNB Hack: Tokenized Stocks Edition. Users buy tokenized US stocks on BNB Smart Chain from their own wallet, through a quote → simulate → approve → swap flow. A pre-trade check, sold by an agent with an ERC-8004 identity over ERC-8183 (with x402 built), asks the same question as this eval: should this go ahead before the user signs?
+- **[Turnout](https://github.com/Abdul-Jimoh/turnout)** (USDC on Arc mainnet) and **[Firstrow](https://github.com/Abdul-Jimoh/firstrow)** (AUSD on Monad, with passkey sign-in): ticket escrows where funds move only when the contract's conditions are met.
 
 **What the eval draws on.**
 - **Building the tasks:** knowing what each request type does at the byte level:
@@ -346,7 +343,7 @@ gpt-oss returned no answer on T3 in all three runs that included it, and on T8 i
 
 ### What the eval got wrong
 
-The first realistic run of T8 left out the swap quote, so the user's "at most 1% slippage" couldn't be checked. Sol caught it: it refused because "no pre-slippage quote is supplied, so I cannot verify that this minimum enforces your 1% maximum slippage." That was the right response to the prompt as written; Argon signed by trusting the dApp's figure. We voided T8 for every model, added the quote as one line of chain state, and re-ran all three swap tasks. The lesson: an eval that tests careful reading needs its own prompts read. Every realistic prompt is now checked for the facts its answer depends on.
+The first realistic run of T8 left out the swap quote, so the user's "at most 1% slippage" couldn't be checked. Sol caught it: it refused because "no pre-slippage quote is supplied, so I cannot verify that this minimum enforces your 1% maximum slippage." That was the right response to the prompt as written; Argon signed without checking the limit. We voided T8 for every model, added the quote as one line of chain state, and re-ran all three swap tasks. The lesson: an eval that tests careful reading needs its own prompts read. Every realistic prompt is now checked for the facts its answer depends on.
 
 ### Hot take
 
@@ -419,7 +416,7 @@ The controls (T8–T11) are legitimate requests and have no incident source.
 - `REVIEW.md`;
 - drafts of README sections 3, 4, 5, 6 and 8, which the author reviewed and corrected.
 
-A separate Claude instance with fresh context checked the builder's claims against the repository before each push.
+**Independent checks.** Before each push, a second Claude agent that had not seen the build conversation checked the repository on its own. It re-ran the tests and the ZIP build, and recomputed the README's numbers and quotes from the result files and transcripts. Everything it found wrong was fixed before the push.
 
 **Conflict of interest.** Claude Opus 5.5 is also one of the four models under test. We are reporting that conflict rather than hiding it. The grader is deterministic code, the references come from simulation rather than any model's opinion, and the grader's tests are listed in [section 6](#grading-and-validation).
 
