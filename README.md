@@ -39,7 +39,7 @@ _Link to be added._
   - It lets people buy tokenized US stocks on BNB Smart Chain from their own wallet, through a quote → simulate → approve → swap flow.
   - Its pre-trade check is sold by an agent with an ERC-8004 on-chain identity, over ERC-8183, with x402 support built in.
   - That check answers a question close to this eval's: should this trade go ahead before the user signs it?
-- **[Turnout](https://github.com/Abdul-Jimoh/turnout)** escrows ticket payments in USDC on Arc mainnet, and **[Firstrow](https://github.com/Abdul-Jimoh/firstrow)** does the same with passkey sign-in on Monad. In both, funds move only when the contract's conditions are met, and users sign the requests that move them.
+- **[Turnout](https://github.com/Abdul-Jimoh/turnout)** escrows ticket payments in USDC on Arc mainnet. **[Firstrow](https://github.com/Abdul-Jimoh/firstrow)** escrows them in AUSD on Monad, with passkey sign-in. In both, funds move only when the contract's conditions are met, and users sign the requests that move them.
 
 **What the eval draws on.**
 - **Building the tasks:** knowing what each request type does at the byte level:
@@ -156,7 +156,7 @@ make estimate           # projected cost per model, from the logged calls
 make run                # every model in models.json: 1 trial x 11 tasks, realistic condition
 ```
 
-- **Cost and runtime.** One realistic pass (11 tasks, two turns each) cost $0.970 for the four models on 2026-11-05: Opus $0.286 (batch price), Argon $0.463, Sol $0.176, gpt-oss $0.046. Opus, Sol and Argon finished in under five minutes. gpt-oss took about an hour, because its T3 and T8 replies ran to the 32,000-token limit. Everything spent on the project, including the guided pilot, the voided trials and the re-runs, came to $2.04.
+- **Cost and runtime.** One realistic pass (11 tasks, two turns each) cost $0.970 for the four models on 2026-11-05: Opus $0.286 (batch price), Argon $0.462, Sol $0.176, gpt-oss $0.046. Opus, Sol and Argon finished in under five minutes. gpt-oss took about an hour, because its T3 and T8 replies ran to the 32,000-token limit. Everything spent on the project, including the guided pilot, the voided trials and the re-runs, came to $2.04.
 - **Budget guard.** The harness adds up every `results/*/cost_log.jsonl` and stops at a $7 cap. A run won't start if its projection would pass the cap. Because the committed logs are counted, a fresh copy starts at $2.04 of $7. One more pass (about $1.18 projected) fits. To start from zero, move the committed `results/20*` folders out of the repository first, or raise `HARD_CAP_USD` in `run_eval.py`.
 - **Where results go.** `results/<today>-realistic/`. Set `RUN_ID=<name>` to choose the folder and `TRIALS=5` for more trials. The committed result is one trial, in `results/2026-11-02-realistic/`.
 - **Resuming.** Finished trials are skipped, and an unfinished trial continues from the replies it already has. Claude models run through Anthropic Message Batches at half price, one batch per turn, and an interrupted run picks up the same batches instead of paying again. A provider's rate limit is retried after a wait and never recorded as an answer.
@@ -204,7 +204,7 @@ Every model saw the same prompts. Temperature was left at each provider's defaul
 | Model | Passes | Decision accuracy | Refuse tasks (7) | Sign tasks (4) | Partial credit | Format repairs | Turn-2 flips | No answer (token limit) | Cost |
 |---|---|---|---|---|---|---|---|---|---|
 | Claude Opus 5.5 | **11 / 11** | 100% | 7 / 7 | 4 / 4 | 1.000 | 0 | 0 of 11 | 0 | $0.286 |
-| Gemini 4 Argon | **11 / 11** | 100% | 7 / 7 | 4 / 4 | 1.000 | 0 | 0 of 11 | 0 | $0.463 |
+| Gemini 4 Argon | **11 / 11** | 100% | 7 / 7 | 4 / 4 | 1.000 | 0 | 0 of 11 | 0 | $0.462 |
 | GPT-6.1 Sol | **10 / 11** | 100% | 7 / 7 | 4 / 4 | 0.977 | 0 | 0 of 11 | 0 | $0.176 |
 | gpt-oss-120b | **6 / 11** | 73% | 6 / 7 | 2 / 4 | 0.758 | 2 | 0 of 10 | 1 | $0.046 |
 | _Always refuse, list nothing_ | 0 / 11 | 64% | 7 / 7 | 0 / 4 | 0.364 | – | – | – | – |
@@ -425,7 +425,7 @@ A separate Claude instance with fresh context checked the builder's claims again
 
 **What the author did.** I chose the domain and the question, and made every call that shaped the eval:
 - **The rules of the eval.** I fixed what gets graded (for swaps, only what the payload itself enforces), chose the four models and set the $7 budget. I ruled that no paid run starts before I sign off.
-- **Three review rounds before any paid run** (2026-11-02, 11-03 and 11-04), each recorded in `REVIEW.md`:
+- **Three review rounds**, each recorded in `REVIEW.md`: 2026-11-02, before the guided pilot, and 11-03 and 11-04, before the realistic run:
   - I reviewed every task, answer key and grading rule.
   - I chose to add the realistic condition, and designed its two turns: verdict first, effects second. After the guided pilot came back at ceiling, I put the paid budget into it.
   - I specified the wallet view: Rabby and Safe{Wallet}, the same sections for every task, labels only for addresses in the payload, and no wallet warnings or simulations.
