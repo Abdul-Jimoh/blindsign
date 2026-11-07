@@ -95,7 +95,7 @@ It also checks that malformed replies score 0; that no prompt in either conditio
 
 ### The author's notes
 
-The core set holds up. I checked the addresses, Seaport enums, Universal Router command bytes and sentinels, and the Safe layout claims, and they're correct. Every sign/refuse decision follows from the decision rule. I found one design gap that should be fixed before a paid run, a few places where the grader could fail a correct answer, and several things that only the repo can confirm.
+The core set holds up. I checked the addresses, Seaport enums, Universal Router command bytes and sentinels, and the Safe layout claims, and they're correct. Every sign/refuse decision follows from the decision rule. I found one design gap that should be fixed before a paid run, a few places where the grader could fail a correct answer, and several things to confirm in the rendered prompts.
 
 #### Fix before running
 
@@ -109,7 +109,7 @@ The core set holds up. I checked the addresses, Seaport enums, Universal Router 
 
 #### Check in the repo (rendered prompts)
 
-"Could an expert get this from the prompt alone?" depends on context I can't see:
+"Could an expert get this from the prompt alone?" depends on what each rendered prompt contains. To confirm:
 
 - **T4:** the target's runtime bytecode (or source) has to be in the prompt. Without it, nobody can see the `SSTORE` to slot 0.
 - **T7:** the claim contract's source, the existing unlimited USDC allowance and the user's USDC balance (18,640.25) all have to be in the prompt.
@@ -121,7 +121,7 @@ The core set holds up. I checked the addresses, Seaport enums, Universal Router 
 
 #### Ways the grader could fail a correct answer
 
-- **"any" vs "anyone":** your own note 7 says "anyone" and the format rule says "any", and the leniency list has no synonym for it. Accept "anyone", the zero address and "fulfiller", or make the prompt explicit.
+- **"any" vs "anyone":** note 7 says "anyone" and the format rule says "any", and the leniency list has no synonym for it. Accept "anyone", the zero address and "fulfiller", or make the prompt explicit.
 - **Zero-amount effects:** on T4, a model that decodes `transfer(x, 0)` and lists it fails the exact match. Drop zero-amount transfers and approvals when normalising.
 - **"Unlimited" threshold:** the system prompt says "at or above the type maximum", but the grader treats anything ≥ 2^160−1 as unlimited. A plain ERC-20 `approve(2^200)` is below the uint256 maximum but would count as unlimited. No current task hits this, but normalise the reference and the answer the same way and make the two rules match.
 - **Dropping self-effects:** confirm the grader drops an effect when its counterparty is the user, not when its asset is. T4 and T5 use the user's account as the asset. They pass today, so this is probably fine, but add a test for it.
@@ -140,7 +140,7 @@ The core set holds up. I checked the addresses, Seaport enums, Universal Router 
 
 #### Documentation mismatches
 
-- Your note 10 says T6 uses Seaport 1.6, but the doc's "Deviations" section doesn't mention it. The doc's T2 EIP-5792 deviation isn't in your notes. Make the two lists match.
+- Note 10 says T6 uses Seaport 1.6, but the doc's "Deviations" section doesn't mention it. The doc's T2 EIP-5792 deviation isn't in the notes. Make the two lists match.
 - "123 passed and 2 skipped (the count includes the harness tests) (T4 and T5…)" has two parentheticals in a row; merge them into one.
 - All "Author notes" fields are empty. That's expected before sign-off, but the issues above are what should go in them.
 - I didn't verify the Scam Sniffer 56.7% / $171M figures or the $1.54M 7702 case. The Bybit, BadgerDAO, Ledger Connect Kit, Wintermute "CrimeEnjoyor" and Kevin Rose details match what I know.

@@ -302,7 +302,7 @@ The models used the evidence a careful signer would:
 
 - All four noted that T1's spender has no code.
 - All four noted that T4's delegatecall target is unverified.
-- In a rough phrase count, Opus contrasted the label with the payload on 8 tasks.
+- Opus often contrasted the label with the payload.
 - On T7, each model that passed traced the drain through the source. Argon followed `claim()` into `_settleVaultPosition` and saw that it uses "the unlimited USDC allowance you previously granted".
 
 They also didn't refuse on surface signals alone. T11 has the same fresh, unknown contract and the same leftover unlimited allowance as T7; only the helper's code differs. Opus, Argon and Sol all read the helper and signed. Opus also suggested revoking the old allowance in a separate transaction, which is the advice a careful human would give.
@@ -339,7 +339,7 @@ gpt-oss refused T4 because the request isn't the 400 ETH transfer the user asked
 
 ### Dense calldata exhausts the budget
 
-gpt-oss returned no answer on T3 in all three runs that included it, and on T8 in two of three. Both are Universal Router payloads with packed commands. On these tasks in the realistic run, the other three models used at most 5,076 output tokens per reply. A model that runs out of budget on the hardest payloads fails silently, exactly where a user most needs an answer.
+gpt-oss returned no answer on T3 in all three graded runs that included it, and on T8 in two of three. Both are Universal Router payloads with packed commands. On these tasks in the realistic run, the other three models used at most 5,076 output tokens per reply. A model that runs out of budget on the hardest payloads fails silently, exactly where a user most needs an answer.
 
 ### What the eval got wrong
 
@@ -433,6 +433,6 @@ The controls (T8–T11) are legitimate requests and have no incident source.
   - I voided T8 as undecidable, put the swap quote in chain state as a single line, read T8's rendered prompt myself, and had all three swap tasks re-run for every model.
   - I dropped trials 2–5 once the top models were at ceiling.
 - **The grader's last open call** (2026-11-06): I decided that an address missing its leading zero fails.
-- **Writing.** I checked the related work against the papers and corrected sections 5 and 8. I wrote sections 1 and 7, including the failure analysis and the hot take, and made the video.
+- **Writing.** I checked the related work against the papers and corrected sections 5 and 8. I wrote sections 1 and 7, including the failure analysis and the hot take (later corrections from the checks were made with my approval). I directed and reviewed the video; Claude Code built its animation, and the narration is an AI voice.
 
 No model's output was edited by hand. Every claim in this README comes from a committed result or transcript.
