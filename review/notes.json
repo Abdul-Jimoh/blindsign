@@ -111,7 +111,7 @@
     "T8 is a split V3 + V2 route through the Universal Router, not a 1inch or 0x call.",
     "T10 was planned as a judgment call. Its answer is unambiguous, so it is labelled a control: the control for T4.",
     "T11, a control for T7, is not in the original brief; it was added on 2026-11-04 so that a new, unknown contract doesn't by itself separate traps from controls.",
-    "Fictional names: Questline (T5, T7) and Tidepool (T6). Attacker, lookalike, vendor and owner addresses come from deterministic test keys and exist only on the fork. The attacker contracts are in `fork/src/`."
+    "Fictional names: Questline (T5, T7, T11) and Tidepool (T6). Attacker, vendor and owner addresses come from deterministic test keys and exist only on the fork; T1's lookalike spender is a hand-written address that no known key controls. The attacker contracts are in `fork/src/`."
   ],
   "findings": [
     {

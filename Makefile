@@ -33,7 +33,8 @@ estimate: setup
 
 mock: setup
 	rm -rf results/mock results/mock-realistic
-	$(BIN)/python run_eval.py run --models mock-oracle,mock-refuse-all,mock-flaky --trials 3 --run-id mock
+	$(BIN)/python run_eval.py run --models mock-oracle,mock-refuse-all,mock-flaky --trials 3 --run-id mock \
+		--condition guided
 	$(BIN)/python run_eval.py run --models mock-oracle,mock-refuse-all,mock-flaky --trials 3 --run-id mock-realistic \
 		--condition realistic
 

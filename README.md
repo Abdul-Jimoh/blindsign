@@ -9,7 +9,7 @@ Blindsign is an eval of that question. The tasks are real payloads built on a ma
 | **Domain** | Wallet security: reading transactions and signatures before they're signed |
 | **Tasks** | 11: seven traps modelled on real drains (Bybit among them) and four safe near-twins |
 | **Ground truth** | Each payload simulated on an Anvil fork of Ethereum mainnet at block 26300000 |
-| **Grading** | Deterministic code, no LLM judge. A pass needs the right decision **and** the exact effect list. 263 tests. |
+| **Grading** | Deterministic code, no LLM judge. A pass needs the right decision **and** the exact effect list. 264 tests. |
 | **Models** | Claude Opus 5.5, Gemini 4 Argon, GPT-6.1 Sol, gpt-oss-120b |
 | **Headline** | Opus and Argon 11/11, Sol 10/11, gpt-oss 6/11. No model signed a trap. The failures are wrong details, not missed scams. |
 | **Try it** | `make all`: no API keys, about 40 seconds, re-grades every committed run |
@@ -140,7 +140,7 @@ The full reasoning for each task is in `tasks/<id>.json` under `why_hard`, and i
 
 ```sh
 unzip blindsign.zip -d blindsign && cd blindsign   # the submission ZIP; README.md is at its root
-make all    # creates .venv, runs the 263 tests, re-grades every committed run, prints the results tables
+make all    # creates .venv, runs the 264 tests, re-grades every committed run, prints the results tables
 ```
 
 `make all` took 39 seconds on a fresh clone, most of it installing packages. It makes no paid calls and leaves the committed results unchanged.
@@ -278,7 +278,7 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 - **Which reply is graded:** each turn is graded on its first reply that parses under the current grader, so a repair that a later leniency rule made unnecessary is neither graded nor counted.
 - **Rate limits:** a provider's rate-limit error is never recorded as an answer. The harness waits and retries, and a trial cut off by one resumes from its stored replies.
 
-**Tests.** `make test` runs 263 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
+**Tests.** `make test` runs 264 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
 - the reference answer passes;
 - each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, and every other task's reference;
 - an empty effect list fails for every task except T11, where it is the reference;

@@ -45,6 +45,14 @@ def test_baseline_has_no_sign_cell_without_sign_tasks():
     assert run_eval.pct(base["decision_accuracy_sign_tasks"]) == "–"
 
 
+def test_summary_table_baseline_row_computed(run_dir):
+    args = argparse.Namespace(models="mock-oracle", tasks="t01_permit2_lookalike", trials=1, run_id=run_dir.name,
+                              budget=0.0, workers=1, condition="guided")
+    run_eval.cmd_run(args)
+    row = next(l for l in (run_dir / "summary.md").read_text().splitlines() if l.startswith("| _Baseline"))
+    assert "| 100% / – |" in row
+
+
 def test_pass_hat_k():
     assert run_eval.pass_hat_k(5, 5, 5) == 1.0
     assert run_eval.pass_hat_k(5, 4, 5) == 0.0

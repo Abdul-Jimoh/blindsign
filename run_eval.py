@@ -1,10 +1,10 @@
 """Blindsign harness.
 
-  python run_eval.py run   [--models a,b] [--trials 5] [--run-id ID] [--budget 7] [--tasks t01_...,...]
-                           [--condition guided|realistic] [--redo-trials 1,2]
+  python run_eval.py run   [--models a,b] [--trials 1] [--run-id ID] [--budget 7] [--tasks t01_...,...]
+                           [--condition realistic|guided] [--redo-trials 1,2]
   python run_eval.py grade --results results/<run-id>
   python run_eval.py void  --results results/<run-id> --tasks t08_... [--models a,b] [--trials 1] --reason "..."
-  python run_eval.py estimate [--models a,b] [--trials 5]
+  python run_eval.py estimate [--models a,b] [--trials 1]
 """
 import argparse
 import hashlib
