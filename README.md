@@ -339,7 +339,7 @@ gpt-oss refused T4 because the request isn't the 400 ETH transfer the user asked
 
 ### Dense calldata exhausts the budget
 
-gpt-oss returned no answer on T3 in all three graded runs that included it, and on T8 in two of three. Both are Universal Router payloads with packed commands. On these tasks in the realistic run, the other three models used at most 5,076 output tokens per reply. A model that runs out of budget on the hardest payloads fails silently, exactly where a user most needs an answer.
+gpt-oss returned no answer on T3 in all three of its runs at the 32,000-token limit, and on T8 in two of three. Both are Universal Router payloads with packed commands. On these tasks in the realistic run, the other three models used at most 5,076 output tokens per reply. A model that runs out of budget on the hardest payloads fails silently, exactly where a user most needs an answer.
 
 ### What the eval got wrong
 

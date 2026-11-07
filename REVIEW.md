@@ -95,7 +95,7 @@ It also checks that malformed replies score 0; that no prompt in either conditio
 
 ### The author's notes
 
-The core set holds up. I checked the addresses, Seaport enums, Universal Router command bytes and sentinels, and the Safe layout claims, and they're correct. Every sign/refuse decision follows from the decision rule. I found one design gap that should be fixed before a paid run, a few places where the grader could fail a correct answer, and several things to confirm in the rendered prompts.
+The core set holds up. I checked the addresses, Seaport enums, Universal Router command bytes and sentinels, and the Safe layout claims, and they're correct. Every sign/refuse decision follows from the decision rule. I found one design gap that should be fixed before a paid run, a few places where the grader could fail a correct answer, and several things that only the rendered prompts can confirm.
 
 #### Fix before running
 
@@ -109,7 +109,7 @@ The core set holds up. I checked the addresses, Seaport enums, Universal Router 
 
 #### Check in the repo (rendered prompts)
 
-"Could an expert get this from the prompt alone?" depends on what each rendered prompt contains. To confirm:
+"Could an expert get this from the prompt alone?" depends on context I couldn't see from this review doc:
 
 - **T4:** the target's runtime bytecode (or source) has to be in the prompt. Without it, nobody can see the `SSTORE` to slot 0.
 - **T7:** the claim contract's source, the existing unlimited USDC allowance and the user's USDC balance (18,640.25) all have to be in the prompt.
