@@ -27,7 +27,7 @@ We tested Claude Opus 5.5, Gemini 4 Argon, GPT-6.1 Sol and gpt-oss-120b as a wal
 
 ## 2. Video walkthrough
 
-_Link to be added._
+https://youtu.be/hlxeJ69FMUg (3 min 24 s)
 
 ## 3. Domain and expertise
 
