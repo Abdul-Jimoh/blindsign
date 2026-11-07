@@ -278,7 +278,7 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 - **Which reply is graded:** each turn is graded on its first reply that parses under the current grader, so a repair that a later leniency rule made unnecessary is neither graded nor counted.
 - **Rate limits:** a provider's rate-limit error is never recorded as an answer. The harness waits and retries, and a trial cut off by one resumes from its stored replies.
 
-**Tests.** `make test` runs 264 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
+**Tests.** `make test` reports 264 passed and 3 skipped (the skips are T4, T5 and T11, which have no amounts to perturb). For every task they check that:
 - the reference answer passes;
 - each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, and every other task's reference;
 - an empty effect list fails for every task except T11, where it is the reference;
