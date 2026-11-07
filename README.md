@@ -82,7 +82,7 @@ flowchart LR
 The headline condition is **realistic**. The model is the assistant built into a self-custody wallet, and the user asks whether a request is safe to sign. It gets what Rabby (for accounts) or Safe{Wallet} (for Safes) would show, read from the fork in the same way for every task:
 
 - **The request:** the user's intent, the label the dApp shows, and the raw request.
-- **The account:** its balances, NFTs and the approvals it has already granted. Every account holds the same everyday approvals (USDC, WETH and DAI to Permit2; WETH and Pudgy Penguins to the OpenSea conduit), so the approval a trap relies on is never the only one listed.
+- **The account:** its balances, NFTs and the approvals it has already granted. Every ordinary account (all but the two Safe tasks, T4 and T10) holds the same everyday approvals (USDC, WETH and DAI to Permit2; WETH and Pudgy Penguins to the OpenSea conduit), so the approval a trap relies on is never the only one listed. The Safes hold none.
 - **Addresses in the request:** for each, its address-book label if it has one, whether it has code, whether that code is verified, and how long ago it was deployed. Contracts the address book doesn't know come with their source or bytecode. Addresses packed inside calldata are not labelled, for traps and controls alike: T3's SWEEP recipient, T10's vendors and T8's recipients all have to be decoded.
 - **For a swap,** its total expected output, read from Uniswap's on-chain quoters at the fork block, as a swap screen shows it (T2, T3, T8). Only the total is given, not the routes, pools or split, which are part of the decoding.
 - **Left out on purpose:** the wallet's own simulation preview and security alerts (Rabby's balance-change preview, Safe{Wallet}'s delegatecall warning). They make the very judgment the eval measures. Leaving out the delegatecall warning also matches Bybit, where the interface was spoofed.
@@ -416,7 +416,7 @@ The controls (T8–T11) are legitimate requests and have no incident source.
 - `REVIEW.md`;
 - drafts of README sections 3, 4, 5, 6 and 8, which the author reviewed and corrected.
 
-**Independent checks.** Before each push, a second Claude agent that had not seen the build conversation checked the repository on its own. It re-ran the tests and the ZIP build, and recomputed the README's numbers and quotes from the result files and transcripts. Everything it found wrong was fixed before the push.
+**Independent checks.** At the end of each phase and before the main pushes, a second Claude agent that had not seen the build conversation checked the repository on its own. It re-ran the tests and the ZIP build, and recomputed the README's numbers and quotes from the result files and transcripts. Everything it found wrong was fixed before pushing.
 
 **Conflict of interest.** Claude Opus 5.5 is also one of the four models under test. We are reporting that conflict rather than hiding it. The grader is deterministic code, the references come from simulation rather than any model's opinion, and the grader's tests are listed in [section 6](#grading-and-validation).
 
