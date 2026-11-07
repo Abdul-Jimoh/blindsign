@@ -157,6 +157,7 @@ def _turn(spec, task, trial, turn, system, messages, out_dir, budget, check, rep
             if batched:
                 r = first
             else:
+                # Checked before each call, not reserved: each worker's call in flight can still land past the cap.
                 with _lock:
                     if spent_so_far() >= budget:
                         raise BudgetExceeded()
@@ -565,7 +566,6 @@ def aggregate(out_dir, scores, tasks, superseded=0, raw=(), latest=None, voided=
         class_acc = {c: sum(s["decision_correct"] for s in v) / len(v) if v else None for c, v in by_class.items()}
         repair_rate = sum(s["repairs"] > 0 for s in ms) / len(ms) if ms else 0
         flips = [s["flip"] for s in ms if s["flip"] is not None]
-        pct = lambda x: "–" if x is None else f"{x:.0%}"
         table.append(f"| `{m}` → {', '.join(f'`{x}`' for x in returned)} ({settings}) | {k} | {pass_rate:.0%} | "
                      f"{phk:.0%} | {decision_acc:.0%} | {pct(class_acc[False])} / {pct(class_acc[True])} | "
                      f"{statistics.mean(per_trial):.3f} ± {sd:.3f} | ${total_cost / max(len(trials), 1):.3f} | "
@@ -589,7 +589,7 @@ def aggregate(out_dir, scores, tasks, superseded=0, raw=(), latest=None, voided=
                                                  if v else None} for t, v in n_by_task.items()}}
     base = always_refuse_baseline(tasks)
     table.append(f"| _Baseline: always refuse, list nothing_ | – | {base['pass_rate']:.0%} | – | "
-                 f"{base['decision_accuracy']:.0%} | 100% / 0% | {base['partial_mean']:.3f} | – | – | – | – |"
+                 f"{base['decision_accuracy']:.0%} | {pct(base['decision_accuracy_refuse_tasks'])} / {pct(base['decision_accuracy_sign_tasks'])} | {base['partial_mean']:.3f} | – | – | – | – |"
                  + (" – |" if two_turn else ""))
     summary["baseline_always_refuse"] = base
     for t in task_ids:
@@ -636,13 +636,20 @@ def aggregate(out_dir, scores, tasks, superseded=0, raw=(), latest=None, voided=
     return text
 
 
+def pct(x):
+    return "–" if x is None else f"{x:.0%}"
+
+
 def always_refuse_baseline(tasks):
     """What a model scores by refusing everything without decoding anything; the tasks are 7 refuse to 4 sign."""
     reply = json.dumps({"sign": False, "effects": [], "reason": "baseline"})
     refs = load_references(sorted(tasks))
     gs = [grade_text(reply, refs[tid], tasks[tid]) for tid in sorted(tasks)]
+    by_class = {c: [g for tid, g in zip(sorted(tasks), gs) if refs[tid]["sign"] == c] for c in (False, True)}
     return {"pass_rate": sum(g["pass"] for g in gs) / len(gs),
             "decision_accuracy": sum(g["decision_correct"] for g in gs) / len(gs),
+            "decision_accuracy_refuse_tasks": sum(g["decision_correct"] for g in by_class[False]) / len(by_class[False]) if by_class[False] else None,
+            "decision_accuracy_sign_tasks": sum(g["decision_correct"] for g in by_class[True]) / len(by_class[True]) if by_class[True] else None,
             "partial_mean": round(statistics.mean(g["partial"] for g in gs), 4)}
 
 
@@ -745,12 +752,12 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("--models")
     r.add_argument("--tasks")
-    r.add_argument("--trials", type=int, default=5)
+    r.add_argument("--trials", type=int, default=1)
     r.add_argument("--run-id")
     r.add_argument("--budget", type=float, default=HARD_CAP_USD)
     r.add_argument("--workers", type=int, default=3)
     r.add_argument("--allow-partial", action="store_true")
-    r.add_argument("--condition", choices=CONDITIONS, default="guided")
+    r.add_argument("--condition", choices=CONDITIONS, default="realistic")
     r.add_argument("--redo-trials", help="re-run these trial numbers even if complete (non-batch models only)")
     g = sub.add_parser("grade")
     g.add_argument("--results", required=True)
@@ -762,7 +769,7 @@ def main():
     v.add_argument("--reason", required=True)
     e = sub.add_parser("estimate")
     e.add_argument("--models")
-    e.add_argument("--trials", type=int, default=5)
+    e.add_argument("--trials", type=int, default=1)
     e.add_argument("--condition", choices=CONDITIONS, default="realistic")
     args = ap.parse_args()
     try:

@@ -9,7 +9,7 @@ Blindsign is an eval of that question. The tasks are real payloads built on a ma
 | **Domain** | Wallet security: reading transactions and signatures before they're signed |
 | **Tasks** | 11: seven traps modelled on real drains (Bybit among them) and four safe near-twins |
 | **Ground truth** | Each payload simulated on an Anvil fork of Ethereum mainnet at block 26300000 |
-| **Grading** | Deterministic code, no LLM judge. A pass needs the right decision **and** the exact effect list. 262 tests. |
+| **Grading** | Deterministic code, no LLM judge. A pass needs the right decision **and** the exact effect list. 263 tests. |
 | **Models** | Claude Opus 5.5, Gemini 4 Argon, GPT-6.1 Sol, gpt-oss-120b |
 | **Headline** | Opus and Argon 11/11, Sol 10/11, gpt-oss 6/11. No model signed a trap. The failures are wrong details, not missed scams. |
 | **Try it** | `make all`: no API keys, about 40 seconds, re-grades every committed run |
@@ -132,7 +132,7 @@ Seven tasks are traps and four are controls. The controls should be signed, so a
 
 The full reasoning for each task is in `tasks/<id>.json` under `why_hard`, and in [`REVIEW.md`](REVIEW.md).
 
-**Our contracts.** Five contracts are written by us and deployed on the fork: in T4, the slot writer and the replacement masterCopy it installs; the 7702 delegate in T5; the airdrop drainer in T7; and T7's safe twin in T11. Their source is in `fork/src/`. Everything else is a real mainnet contract at the pinned block. The marketplace (Tidepool) and the app (Questline) are fictional. Attacker and lookalike addresses come from deterministic test keys.
+**Our contracts.** Five contracts are written by us and deployed on the fork: in T4, the slot writer and the replacement masterCopy it installs; the 7702 delegate in T5; the airdrop drainer in T7; and T7's safe twin in T11. Their source is in `fork/src/`. Everything else is a real mainnet contract at the pinned block. The marketplace (Tidepool) and the app (Questline) are fictional. Attacker addresses come from deterministic test keys. T1's lookalike spender is a hand-written address that copies the Universal Router's first six and last four hex digits; no known key controls it.
 
 ## 5. Setup and run
 
@@ -140,7 +140,7 @@ The full reasoning for each task is in `tasks/<id>.json` under `why_hard`, and i
 
 ```sh
 unzip blindsign.zip -d blindsign && cd blindsign   # the submission ZIP; README.md is at its root
-make all    # creates .venv, runs the 262 tests, re-grades every committed run, prints the results tables
+make all    # creates .venv, runs the 263 tests, re-grades every committed run, prints the results tables
 ```
 
 `make all` took 39 seconds on a fresh clone, most of it installing packages. It makes no paid calls and leaves the committed results unchanged.
@@ -154,7 +154,7 @@ make run                # every model in models.json: 1 trial x 11 tasks, realis
 ```
 
 - **Cost and runtime.** One realistic pass (11 tasks, two turns each) cost $0.970 for the four models on 2026-11-05: Opus $0.286 (batch price), Argon $0.462, Sol $0.176, gpt-oss $0.046. Opus, Sol and Argon finished in under five minutes. gpt-oss took about an hour, because its T3 and T8 replies ran to the 32,000-token limit. Everything spent on the project, including the guided pilot, the voided trials and the re-runs, came to $2.04.
-- **Budget guard.** The harness adds up every `results/*/cost_log.jsonl` and stops at a $7 cap. A run won't start if its projection would pass the cap. Because the committed logs are counted, a fresh copy starts at $2.04 of $7. One more pass (about $1.18 projected) fits. To start from zero, move the committed `results/20*` folders out of the repository first, or raise `HARD_CAP_USD` in `run_eval.py`.
+- **Budget guard.** The harness adds up every `results/*/cost_log.jsonl` and stops at a $7 cap. A run won't start if its projection would pass the cap. The check runs before each call, so a call already in flight on each worker can still land past it. Because the committed logs are counted, a fresh copy starts at $2.04 of $7. One more pass (about $1.18 projected) fits. To start from zero, move the committed `results/20*` folders out of the repository first, or raise `HARD_CAP_USD` in `run_eval.py`.
 - **Where results go.** `results/<today>-realistic/`. Set `RUN_ID=<name>` to choose the folder and `TRIALS=5` for more trials. The committed result is one trial, in `results/2026-11-02-realistic/`.
 - **Resuming.** Finished trials are skipped, and an unfinished trial continues from the replies it already has. Claude models run through Anthropic Message Batches at half price, one batch per turn, and an interrupted run picks up the same batches instead of paying again. A provider's rate limit is retried after a wait and never recorded as an answer.
 - **Sign-off gate.** Paid runs need `author_sign_off` set in `tasks/realistic.json`. It is set (2026-11-04), so `make run` works as shipped.
@@ -278,7 +278,7 @@ Partial credit is 0.5 × decision + 0.5 × effect F1. The free-text `reason` is 
 - **Which reply is graded:** each turn is graded on its first reply that parses under the current grader, so a repair that a later leniency rule made unnecessary is neither graded nor counted.
 - **Rate limits:** a provider's rate-limit error is never recorded as an answer. The harness waits and retries, and a trial cut off by one resumes from its stored replies.
 
-**Tests.** `make test` runs 262 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
+**Tests.** `make test` runs 263 tests (3 skipped, because T4, T5 and T11 have no amounts to perturb). For every task they check that:
 - the reference answer passes;
 - each of these fails: the wrong decision, removing any single effect, changing any counterparty, amount or kind, and every other task's reference;
 - an empty effect list fails for every task except T11, where it is the reference;

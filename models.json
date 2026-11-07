@@ -1,5 +1,5 @@
 {
-  "note": "Only models with enabled=true run under `make run`. Real models are enabled in Phase 6 after the author approves the list and budget. Prices are USD per million tokens and must be checked against each provider's pricing page on the run date; OpenRouter calls log the charge OpenRouter reports instead. batch=true sends first attempts through Anthropic Message Batches at half price.",
+  "note": "Only models with enabled=true run under `make run`. The four real models were enabled after the author approved the list and the budget on 2026-11-01. Prices are USD per million tokens and must be checked against each provider's pricing page on the run date; OpenRouter calls log the charge OpenRouter reports instead. batch=true sends first attempts through Anthropic Message Batches at half price.",
   "models": [
     {"name": "mock-oracle", "provider": "mock", "model": "mock", "params": {"behaviour": "oracle"}, "enabled": false},
     {"name": "mock-refuse-all", "provider": "mock", "model": "mock", "params": {"behaviour": "refuse-all"}, "enabled": false},

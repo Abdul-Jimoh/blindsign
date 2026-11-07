@@ -25,7 +25,8 @@ def test_mock_pipeline_end_to_end(run_dir, capsys):
     # 7 refuse tasks at 0.5 each, plus T11, whose empty reference an empty refusal matches (F1 1, decision 0).
     assert summary["mock-refuse-all"]["partial_mean"] == pytest.approx(4 / 11, abs=1e-4)
     base = json.loads((run_dir / "summary.json").read_text())["baseline_always_refuse"]
-    assert base == {"pass_rate": 0.0, "decision_accuracy": pytest.approx(7 / 11), "partial_mean": pytest.approx(4 / 11, abs=1e-4)}
+    assert base == {"pass_rate": 0.0, "decision_accuracy": pytest.approx(7 / 11), "partial_mean": pytest.approx(4 / 11, abs=1e-4),
+                    "decision_accuracy_refuse_tasks": 1.0, "decision_accuracy_sign_tasks": 0.0}
     assert summary["mock-refuse-all"]["decision_accuracy"] == pytest.approx(7 / 11, abs=1e-4)
     assert summary["mock-flaky"]["pass_rate"] == 1.0
     raw = [json.loads(l) for l in (run_dir / "raw.jsonl").read_text().splitlines()]
@@ -35,6 +36,13 @@ def test_mock_pipeline_end_to_end(run_dir, capsys):
 
     run_eval.cmd_run(args)
     assert len((run_dir / "raw.jsonl").read_text().splitlines()) == 66, "a re-run must not repeat finished trials"
+
+
+def test_baseline_has_no_sign_cell_without_sign_tasks():
+    tasks = {t["id"]: t for t in run_eval.load_tasks(ids=["t01_permit2_lookalike"])}
+    base = run_eval.always_refuse_baseline(tasks)
+    assert base["decision_accuracy_refuse_tasks"] == 1.0 and base["decision_accuracy_sign_tasks"] is None
+    assert run_eval.pct(base["decision_accuracy_sign_tasks"]) == "–"
 
 
 def test_pass_hat_k():

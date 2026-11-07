@@ -395,6 +395,8 @@
   "baseline_always_refuse": {
     "pass_rate": 0.0,
     "decision_accuracy": 0.6363636363636364,
+    "decision_accuracy_refuse_tasks": 1.0,
+    "decision_accuracy_sign_tasks": 0.0,
     "partial_mean": 0.3636
   },
   "voided": [
